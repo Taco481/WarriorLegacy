@@ -4,6 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Woudspoor — De Vergeten Bron</title>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js"
+      }
+    }
+  </script>
   <style>
     :root {
       color-scheme: dark;
@@ -203,7 +210,7 @@
         </div>
       </div>
     </section>
-    <div id="help">WASD of pijltjes: lopen · Shift: rennen · Spatie: actie bij de Bron</div>
+    <div id="help">WASD of pijltjes: lopen · Shift: rennen · rechtermuisknop slepen: camera draaien · Spatie: actie bij de Bron</div>
   </div>
   <aside id="minimap" aria-label="Kaart van het bos">
     <h2>Kaart</h2>
@@ -220,7 +227,8 @@
   </div>
 
   <script type="module">
-    import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js";
+    import * as THREE from "three";
+    import { makeCat, animateCatPose, loadCatModel, setCatTextureAnisotropy } from "./cat.js";
 
     const scene = new THREE.Scene();
     const daySkyColor = new THREE.Color(0x91a9a9);
@@ -625,343 +633,29 @@
     spring.add(lintel);
     scene.add(spring);
 
-    function makeFurTexture() {
-      const canvas = document.createElement("canvas");
-      canvas.width = 256;
-      canvas.height = 256;
-      const context = canvas.getContext("2d");
-      context.fillStyle = "#ece5d7";
-      context.fillRect(0, 0, canvas.width, canvas.height);
-
-      let furSeed = 5831;
-      const furRandom = () => {
-        furSeed = (furSeed * 1664525 + 1013904223) >>> 0;
-        return furSeed / 4294967296;
-      };
-      for (let i = 0; i < 3400; i++) {
-        const x = furRandom() * canvas.width;
-        const y = furRandom() * canvas.height;
-        const length = 2 + furRandom() * 8;
-        context.strokeStyle = i % 3 === 0 ? "rgba(91, 77, 60, 0.13)" : "rgba(255, 252, 240, 0.4)";
-        context.lineWidth = 0.45 + furRandom() * 0.8;
-        context.beginPath();
-        context.moveTo(x, y);
-        context.quadraticCurveTo(
-          x + (furRandom() - 0.5) * 2,
-          y + length * 0.5,
-          x + (furRandom() - 0.5) * 3,
-          y + length
-        );
-        context.stroke();
-      }
-
-      const texture = new THREE.CanvasTexture(canvas);
-      texture.colorSpace = THREE.SRGBColorSpace;
-      texture.wrapS = THREE.RepeatWrapping;
-      texture.wrapT = THREE.RepeatWrapping;
-      texture.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 4);
-      return texture;
-    }
-
-    const furTexture = makeFurTexture();
-    function makeCat(furColor = 0xb9774e, creamColor = 0xe9c99b, eyeColor = 0xc3d76b) {
-      const cat = new THREE.Group();
-      const fur = new THREE.MeshStandardMaterial({ map: furTexture, color: furColor, roughness: 0.96 });
-      const cream = new THREE.MeshStandardMaterial({ map: furTexture, color: creamColor, roughness: 0.96 });
-      const dark = new THREE.MeshStandardMaterial({ color: 0x473b32, roughness: 0.9 });
-      const stripes = new THREE.MeshStandardMaterial({
-        color: new THREE.Color(furColor).multiplyScalar(0.54), roughness: 0.98
-      });
-      const innerEar = new THREE.MeshStandardMaterial({ color: 0xa9645d, roughness: 0.92 });
-      const noseMat = new THREE.MeshStandardMaterial({ color: 0x694741, roughness: 0.7 });
-      const mouthMat = new THREE.MeshStandardMaterial({ color: 0x514039, roughness: 0.92 });
-      const clawMat = new THREE.MeshStandardMaterial({ color: 0xd7cbb0, roughness: 0.78 });
-      const eyeMat = new THREE.MeshStandardMaterial({ color: eyeColor, roughness: 0.42 });
-      const pupilMat = new THREE.MeshStandardMaterial({ color: 0x171710, roughness: 0.2 });
-      const glintMat = new THREE.MeshBasicMaterial({ color: 0xfff8dc });
-      const whiskerMat = new THREE.MeshStandardMaterial({ color: 0xd9cbb0, roughness: 0.85 });
-      const sphere = (radius, widthSegments = 24, heightSegments = 18) =>
-        new THREE.SphereGeometry(radius, widthSegments, heightSegments);
-      const eyeDetails = [];
-      const addCurve = (parent, points, radius, material, segments = 8) => {
-        const curve = new THREE.CatmullRomCurve3(points.map(([x, y, z]) => new THREE.Vector3(x, y, z)));
-        const line = new THREE.Mesh(new THREE.TubeGeometry(curve, segments, radius, 5, false), material);
-        line.castShadow = true;
-        parent.add(line);
-        return line;
-      };
-
-      const body = new THREE.Mesh(sphere(0.7), fur);
-      body.scale.set(0.88, 0.72, 1.38);
-      body.position.set(0, 0.86, -0.08);
-      body.castShadow = true;
-      cat.add(body);
-
-      const shoulders = new THREE.Mesh(sphere(0.43), fur);
-      shoulders.scale.set(1, 0.94, 1.08);
-      shoulders.position.set(0, 0.92, 0.39);
-      shoulders.castShadow = true;
-      cat.add(shoulders);
-
-      const haunches = new THREE.Mesh(sphere(0.43), fur);
-      haunches.scale.set(1.03, 0.96, 1.1);
-      haunches.position.set(0, 0.86, -0.53);
-      haunches.castShadow = true;
-      cat.add(haunches);
-
-      const neck = new THREE.Mesh(sphere(0.39), fur);
-      neck.scale.set(0.88, 1.1, 0.88);
-      neck.position.set(0, 1.05, 0.62);
-      cat.add(neck);
-
-      const chest = new THREE.Mesh(sphere(0.31), cream);
-      chest.scale.set(0.77, 1.1, 0.53);
-      chest.position.set(0, 0.91, 0.84);
-      cat.add(chest);
-
-      const addSideStripes = (center, radii, count) => {
-        const [cx, cy, cz] = center;
-        const [rx, ry, rz] = radii;
-        for (const side of [-1, 1]) {
-          for (let index = 0; index < count; index++) {
-            const baseZ = cz + (index - (count - 1) / 2) * rz * 0.38;
-            const samples = [
-              [0.64, -0.18],
-              [0.25, -0.06],
-              [-0.2, 0.08],
-              [-0.62, 0.19]
-            ];
-            const points = samples.map(([height, zOffset]) => {
-              const y = cy + height * ry;
-              const z = baseZ + zOffset * rz;
-              const remaining = Math.max(0.08, 1 - height * height - ((z - cz) / rz) ** 2);
-              const x = cx + side * (rx * Math.sqrt(remaining) + 0.015);
-              return [x, y, z];
-            });
-            addCurve(cat, points, 0.018, stripes, 8);
-          }
-        }
-      };
-      addSideStripes([0, 0.92, 0.39], [0.43, 0.404, 0.464], 3);
-      addSideStripes([0, 0.86, -0.53], [0.443, 0.413, 0.473], 3);
-
-      const head = new THREE.Group();
-      head.position.set(0, 1.29, 0.91);
-      cat.add(head);
-      const face = new THREE.Mesh(sphere(0.43), fur);
-      face.scale.set(1.04, 0.92, 0.95);
-      face.castShadow = true;
-      head.add(face);
-      for (const side of [-1, 1]) {
-        const ear = new THREE.Mesh(new THREE.ConeGeometry(0.19, 0.48, 6), fur);
-        ear.position.set(side * 0.29, 0.34, -0.01);
-        ear.rotation.z = side * -0.22;
-        ear.castShadow = true;
-        head.add(ear);
-
-        const earInset = new THREE.Mesh(new THREE.ConeGeometry(0.105, 0.29, 6), innerEar);
-        earInset.position.set(side * 0.29, 0.34, 0.065);
-        earInset.rotation.z = side * -0.22;
-        head.add(earInset);
-
-        const eyeSocket = new THREE.Mesh(sphere(0.097, 16, 12), dark);
-        eyeSocket.scale.set(1.15, 0.78, 0.48);
-        eyeSocket.position.set(side * 0.19, 0.035, 0.352);
-        head.add(eyeSocket);
-
-        const eye = new THREE.Mesh(sphere(0.069, 16, 12), eyeMat);
-        eye.scale.set(1.12, 0.86, 0.56);
-        eye.position.set(side * 0.19, 0.035, 0.397);
-        head.add(eye);
-
-        const pupil = new THREE.Mesh(sphere(0.044, 12, 10), pupilMat);
-        pupil.scale.set(0.48, 1.15, 0.48);
-        pupil.position.set(side * 0.19, 0.035, 0.432);
-        head.add(pupil);
-
-        const glint = new THREE.Mesh(sphere(0.015, 8, 6), glintMat);
-        glint.position.set(side * 0.19 - 0.018, 0.058, 0.452);
-        head.add(glint);
-        eyeDetails.push(eyeSocket, eye, pupil, glint);
-      }
-
-      for (const side of [-1, 1]) {
-        const cheek = new THREE.Mesh(sphere(0.19), fur);
-        cheek.scale.set(1, 0.78, 0.78);
-        cheek.position.set(side * 0.27, -0.13, 0.22);
-        head.add(cheek);
-
-        const muzzle = new THREE.Mesh(sphere(0.15), cream);
-        muzzle.scale.set(1.05, 0.78, 0.82);
-        muzzle.position.set(side * 0.105, -0.17, 0.36);
-        head.add(muzzle);
-
-        for (let dot = 0; dot < 3; dot++) {
-          const spot = new THREE.Mesh(sphere(0.018, 8, 6), mouthMat);
-          spot.position.set(side * (0.12 + (dot % 2) * 0.045), -0.14 - Math.floor(dot / 2) * 0.04, 0.478);
-          head.add(spot);
-        }
-
-        for (let whisker = 0; whisker < 3; whisker++) {
-          const startY = -0.15 - whisker * 0.035;
-          const curve = new THREE.CatmullRomCurve3([
-            new THREE.Vector3(side * 0.19, startY, 0.39),
-            new THREE.Vector3(side * 0.38, startY + 0.015, 0.43),
-            new THREE.Vector3(side * (0.57 + whisker * 0.035), startY + (whisker - 1) * 0.075, 0.4)
-          ]);
-          const whiskerLine = new THREE.Mesh(new THREE.TubeGeometry(curve, 8, 0.008, 5, false), whiskerMat);
-          head.add(whiskerLine);
-        }
-      }
-
-      const nose = new THREE.Mesh(sphere(0.065, 12, 10), noseMat);
-      nose.scale.set(1.2, 0.75, 0.68);
-      nose.position.set(0, -0.11, 0.49);
-      head.add(nose);
-      addCurve(head, [[0, -0.16, 0.485], [0, -0.22, 0.46]], 0.009, mouthMat, 5);
-      for (const side of [-1, 1]) {
-        addCurve(head, [
-          [0, -0.22, 0.46],
-          [side * 0.07, -0.27, 0.435],
-          [side * 0.14, -0.25, 0.418]
-        ], 0.009, mouthMat, 6);
-      }
-
-      const faceFront = (x, y) => 0.408 * Math.sqrt(Math.max(0.08, 1 - (x / 0.447) ** 2 - (y / 0.396) ** 2)) + 0.012;
-      for (let stripe = -1; stripe <= 1; stripe++) {
-        const x = stripe * 0.075;
-        addCurve(head, [
-          [x * 0.78, 0.12, faceFront(x * 0.78, 0.12)],
-          [x, 0.2, faceFront(x, 0.2)],
-          [x * 1.12, 0.29, faceFront(x * 1.12, 0.29)]
-        ], 0.012, stripes, 7);
-      }
-
-      const legs = [];
-      for (const x of [-0.42, 0.42]) {
-        for (const z of [-0.37, 0.48]) {
-          const leg = new THREE.Group();
-          leg.position.set(x, 0.64, z);
-          const isHindLeg = z < 0;
-          const isFrontLeg = !isHindLeg;
-          const hip = new THREE.Group();
-          leg.add(hip);
-          const upperLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.085, 0.32, 12), fur);
-          upperLeg.position.y = -0.16;
-          upperLeg.castShadow = true;
-          hip.add(upperLeg);
-          if (isHindLeg) {
-            const thigh = new THREE.Mesh(sphere(0.22), fur);
-            thigh.scale.set(0.92, 1.08, 1);
-            thigh.position.set(0, -0.06, -0.06);
-            hip.add(thigh);
-          }
-
-          const knee = new THREE.Group();
-          knee.position.y = -0.31;
-          hip.add(knee);
-          const lowerLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.083, 0.075, 0.31, 12), fur);
-          lowerLeg.position.y = -0.15;
-          lowerLeg.castShadow = true;
-          knee.add(lowerLeg);
-
-          const paw = new THREE.Group();
-          paw.position.set(0, -0.29, 0.035);
-          knee.add(paw);
-          const pawShape = new THREE.Mesh(sphere(0.14, 14, 10), cream);
-          pawShape.scale.set(1.12, 0.62, 1.28);
-          paw.add(pawShape);
-          for (let toe = -1; toe <= 1; toe++) {
-            const toeDetail = new THREE.Mesh(sphere(0.058, 10, 8), cream);
-            toeDetail.scale.set(0.78, 0.7, 1);
-            toeDetail.position.set(toe * 0.075, -0.01, 0.08);
-            paw.add(toeDetail);
-
-            const claw = new THREE.Mesh(new THREE.ConeGeometry(0.018, 0.075, 6), clawMat);
-            claw.rotation.x = Math.PI / 2;
-            claw.position.set(toe * 0.075, -0.01, 0.125);
-            paw.add(claw);
-          }
-          cat.add(leg);
-          legs.push({ hip, knee, paw, isFrontLeg, side: Math.sign(x) });
-        }
-      }
-
-      const tail = new THREE.Group();
-      tail.position.set(0, 1.06, -1.13);
-      const tailCurve = new THREE.CatmullRomCurve3([
-        new THREE.Vector3(0, 0, 0),
-        new THREE.Vector3(0, 0.02, -0.36),
-        new THREE.Vector3(0, 0.2, -0.68),
-        new THREE.Vector3(0, 0.48, -0.91),
-        new THREE.Vector3(0, 0.56, -1.13)
-      ]);
-      const tailMesh = new THREE.Mesh(new THREE.TubeGeometry(tailCurve, 20, 0.115, 10, false), fur);
-      tailMesh.castShadow = true;
-      tail.add(tailMesh);
-      const tailTip = new THREE.Mesh(sphere(0.12, 12, 10), stripes);
-      tailTip.position.set(0, 0.56, -1.12);
-      tailTip.scale.set(0.88, 0.88, 1.2);
-      tail.add(tailTip);
-      cat.add(tail);
-      cat.userData = {
-        legs,
-        tail,
-        head,
-        body,
-        shoulders,
-        eyeDetails,
-        blinkOffset: Math.random() * 4.5,
-        attackStartedAt: -Infinity,
-        hitStartedAt: -Infinity,
-        attackSide: 1
-      };
-      return cat;
-    }
-
-    function animateCatPose(cat, elapsed, speed, gaitPhase, turning = 0) {
-      const speedRatio = THREE.MathUtils.clamp(Math.abs(speed) / 8.6, 0, 1);
-      const stride = speed < 0 ? -1 : 1;
-      const attackAge = elapsed - cat.userData.attackStartedAt;
-      const attack = attackAge >= 0 && attackAge < 0.42 ? Math.sin(Math.PI * attackAge / 0.42) : 0;
-      const hitAge = elapsed - cat.userData.hitStartedAt;
-      const hit = hitAge >= 0 && hitAge < 0.3 ? Math.sin(Math.PI * hitAge / 0.3) : 0;
-
-      cat.userData.legs.forEach((leg, index) => {
-        const walkPhase = [0, Math.PI / 2, Math.PI, Math.PI * 1.5][index];
-        const trotPhase = index === 0 || index === 3 ? 0 : Math.PI;
-        const phaseOffset = THREE.MathUtils.lerp(walkPhase, trotPhase, speedRatio);
-        const phase = gaitPhase + phaseOffset;
-        const swing = Math.sin(phase) * stride;
-        const recovery = Math.max(0, Math.sin(phase + 0.5));
-        const swipe = leg.isFrontLeg && leg.side === cat.userData.attackSide ? attack : 0;
-        leg.hip.rotation.x = swing * (0.17 + speedRatio * 0.28) + swipe * 0.85 - hit * 0.15;
-        leg.knee.rotation.x = recovery * (0.12 + speedRatio * (leg.isFrontLeg ? 0.42 : 0.58))
-          + swipe * 0.28 + hit * 0.18;
-        leg.paw.rotation.x = -leg.hip.rotation.x * 0.42 - leg.knee.rotation.x * 0.62;
-      });
-      const bodyPitch = Math.sin(gaitPhase * 2) * speedRatio * 0.028 + hit * 0.08;
-      cat.userData.body.rotation.x = bodyPitch;
-      cat.userData.body.scale.y = 0.72 + Math.sin(elapsed * 2.1) * 0.008;
-      cat.userData.shoulders.rotation.x = -bodyPitch * 0.35;
-      cat.userData.head.rotation.x = -bodyPitch * 0.7 - attack * 0.11 + hit * 0.12
-        + Math.sin(elapsed * 1.2) * (1 - speedRatio) * 0.018;
-      cat.userData.head.rotation.z = -turning * speedRatio * 0.045;
-      cat.userData.tail.rotation.z = Math.sin(elapsed * 2.1) * (0.1 + speedRatio * 0.08)
-        - turning * speedRatio * 0.12;
-      cat.userData.tail.rotation.x = Math.sin(elapsed * 1.4) * 0.06 + speedRatio * 0.1;
-
-      const blinkPhase = (elapsed + cat.userData.blinkOffset) % 4.5;
-      const blink = blinkPhase < 0.16 ? Math.sin(Math.PI * blinkPhase / 0.16) : 0;
-      for (const detail of cat.userData.eyeDetails) {
-        if (detail.userData.openScale === undefined) detail.userData.openScale = detail.scale.y;
-        detail.scale.y = detail.userData.openScale * (1 - blink * 0.92);
-      }
-    }
-
+    setCatTextureAnisotropy(renderer.capabilities.getMaxAnisotropy());
     const player = makeCat();
     player.position.set(0, groundHeight(0, 0), 0);
     scene.add(player);
+    const playerFallbackParts = [...player.children];
+    const showCatModelFallback = (error) => {
+      console.error("Could not load the low-poly cat model; keeping the animated fallback cat.", error);
+      player.userData.modelLoadError = true;
+      player.userData.modelLoadMessage = "Het low-poly kattenmodel kon niet worden geladen; de standaardkat wordt getoond.";
+    };
+
+    if (location.protocol === "file:") {
+      showCatModelFallback(new Error("Open the game through a local web server to load the cat model."));
+      player.userData.modelLoadMessage = "Open het spel via een lokale webserver (niet via file://) om het kattenmodel te laden.";
+    } else {
+      loadCatModel()
+        .then((pose) => {
+          playerFallbackParts.forEach((part) => { part.visible = false; });
+          player.add(pose);
+          player.userData.partsRig = pose.userData.rig;
+        })
+        .catch(showCatModelFallback);
+    }
 
     const rival = makeCat(0x4e5053, 0xb8a78d, 0xd5a842);
     rival.scale.setScalar(1.12);
@@ -1246,7 +940,7 @@
       combatHud.hidden = false;
       document.getElementById("map-rival-key").hidden = false;
       objective.textContent = "Zoek Tigerclaw, de verbannen wachter, en versla hem.";
-      help.textContent = "WASD of pijltjes: lopen · Shift: rennen · F: aanvallen";
+      help.textContent = "WASD of pijltjes: lopen · Shift: rennen · rechtermuisknop slepen: camera draaien · F: aanvallen";
     }
 
     function attackRival() {
@@ -1282,6 +976,48 @@
     const clock = new THREE.Clock();
     const desiredCamera = new THREE.Vector3();
     const lookTarget = new THREE.Vector3();
+    const cameraDistance = Math.hypot(8, 5.2);
+    let cameraOrbitYaw = 0;
+    let cameraOrbitPitch = Math.atan2(5.2, 8);
+    camera.position.set(player.position.x, player.position.y + 5.2, player.position.z - 8);
+    lookTarget.set(player.position.x, player.position.y + 1.05, player.position.z + 0.4);
+    camera.lookAt(lookTarget);
+    desiredCamera.copy(camera.position);
+    let cameraDragPointerId = null;
+    let lastCameraPointerX = 0;
+    let lastCameraPointerY = 0;
+    renderer.domElement.addEventListener("contextmenu", (event) => event.preventDefault());
+    renderer.domElement.addEventListener("pointerdown", (event) => {
+      if (event.button !== 2) return;
+      event.preventDefault();
+      cameraDragPointerId = event.pointerId;
+      lastCameraPointerX = event.clientX;
+      lastCameraPointerY = event.clientY;
+      renderer.domElement.setPointerCapture(event.pointerId);
+    });
+    renderer.domElement.addEventListener("pointermove", (event) => {
+      if (event.pointerId !== cameraDragPointerId) return;
+      cameraOrbitYaw -= (event.clientX - lastCameraPointerX) * 0.005;
+      cameraOrbitPitch = THREE.MathUtils.clamp(
+        cameraOrbitPitch + (event.clientY - lastCameraPointerY) * 0.005,
+        0.12,
+        1.35
+      );
+      lastCameraPointerX = event.clientX;
+      lastCameraPointerY = event.clientY;
+    });
+    const endCameraDrag = (event) => {
+      if (event.pointerId !== cameraDragPointerId) return;
+      cameraDragPointerId = null;
+      if (renderer.domElement.hasPointerCapture(event.pointerId)) {
+        renderer.domElement.releasePointerCapture(event.pointerId);
+      }
+    };
+    renderer.domElement.addEventListener("pointerup", endCameraDrag);
+    renderer.domElement.addEventListener("pointercancel", endCameraDrag);
+    renderer.domElement.addEventListener("lostpointercapture", (event) => {
+      if (event.pointerId === cameraDragPointerId) cameraDragPointerId = null;
+    });
     let playerSpeed = 0;
     let playerGaitPhase = 0;
     let rivalGaitPhase = 0;
@@ -1402,6 +1138,10 @@
             : canUseSpring ? "Druk op spatie om de bloemen bij de Bron te brengen" : "Breng de maanbloemen naar de Vergeten Bron";
           prompt.style.opacity = canUseSpring && collected === herbs.length ? "1" : nearbyHerb ? "1" : "0";
         }
+        if (player.userData.modelLoadError) {
+          prompt.textContent = player.userData.modelLoadMessage;
+          prompt.style.opacity = "1";
+        }
       }
 
       if (questStage === "rival" && !gameEnded) {
@@ -1439,10 +1179,16 @@
       const moving = Math.abs(playerSpeed) > 0.18 && !gameEnded;
       const bob = moving ? Math.max(0, Math.sin(playerGaitPhase * 2)) * (0.012 + Math.min(Math.abs(playerSpeed) / 8.6, 1) * 0.038) : 0;
       player.position.y = groundHeight(player.position.x, player.position.z) + bob;
-      animateCatPose(player, elapsed, moving ? playerSpeed : 0, playerGaitPhase, turning);
-      animateCatPose(rival, elapsed, rivalMoving ? 2.1 : 0, rivalGaitPhase);
+      animateCatPose(player, elapsed, moving ? playerSpeed : 0, playerGaitPhase, turning, delta);
+      animateCatPose(rival, elapsed, rivalMoving ? 2.1 : 0, rivalGaitPhase, 0, delta);
 
-      const behind = new THREE.Vector3(-Math.sin(player.rotation.y) * 8, 5.2, -Math.cos(player.rotation.y) * 8);
+      const horizontalDistance = cameraDistance * Math.cos(cameraOrbitPitch);
+      const orbitYaw = player.rotation.y + Math.PI + cameraOrbitYaw;
+      const behind = new THREE.Vector3(
+        Math.sin(orbitYaw) * horizontalDistance,
+        cameraDistance * Math.sin(cameraOrbitPitch),
+        Math.cos(orbitYaw) * horizontalDistance
+      );
       desiredCamera.set(player.position.x + behind.x, player.position.y + behind.y, player.position.z + behind.z);
       camera.position.lerp(desiredCamera, 1 - Math.exp(-4.5 * delta));
       lookTarget.set(player.position.x, player.position.y + 1.05, player.position.z + 0.4);
