@@ -499,6 +499,12 @@
     }
     const forestMarkers = [];
     const treeInstances = [];
+
+    // Vaste ronde hindernissen in de wereld (stammen, rotsen, holen...).
+    const worldColliders = [];
+    function addWorldCollider(x, z, radius) {
+      if (radius > 0) worldColliders.push({ x, z, radius });
+    }
     for (let i = 0; i < 210; i++) {
       const x = (random() - 0.5) * 160;
       const z = (random() - 0.5) * 160;
@@ -574,6 +580,7 @@
       for (let index = 0; index < trees.length; index++) {
         const tree = trees[index];
         const y = groundHeight(tree.x, tree.z);
+        addWorldCollider(tree.x, tree.z, 0.58 * tree.scale);
         const rotation = (tree.x * 0.17 + tree.z * 0.11) % (Math.PI * 2);
         dummy.rotation.set(0, rotation, 0);
         const trunkScale = tree.kind === "pine" ? tree.scale * 0.85 : tree.scale;
@@ -696,6 +703,9 @@
     lintel.castShadow = true;
     spring.add(lintel);
     scene.add(spring);
+    for (const postX of [-1.6, 1.6]) {
+      addWorldCollider(spring.position.x + postX, spring.position.z - 2.7, 0.34);
+    }
 
     function addClanCamp() {
       const camp = new THREE.Group();
@@ -1319,6 +1329,28 @@
 
       scene.add(camp);
 
+      // Alles waar je niet doorheen mag lopen in en rond StormClan.
+      const campCollider = (lx, lz, radius) =>
+        addWorldCollider(stormCenter.x + lx, stormCenter.z + lz, radius);
+      campCollider(0, 0, 3.7);        // Stormrots
+      campCollider(0, -13, 2.2);      // Wachtsrots
+      campCollider(-8.8, -8.2, 3.0);  // Leiderhol
+      campCollider(9.2, 6.8, 2.7);    // Genezershol (stronk)
+      campCollider(10.2, -6.6, 2.8);  // Leerlingenhol
+      campCollider(-9.6, 6.2, 2.8);   // Oudstenhol
+      campCollider(-11.2, -0.4, 1.0); // Jagershol (gevallen stam)
+      campCollider(-9.3, -0.4, 1.0);
+      campCollider(-13.1, -0.4, 1.0);
+      // Kampingang: keien en palen, met een doorgang in het midden.
+      campCollider(-3.1, 13.5, 1.4);
+      campCollider(3.1, 13.5, 1.4);
+      campCollider(-2.2, 13.5, 0.45);
+      campCollider(2.2, 13.5, 0.45);
+      // Watervalrotsen bij de verborgen tunnel.
+      addWorldCollider(stormCenter.x + 21.5 - 1.6, stormCenter.z + 1.8 - 1.2, 2.0);
+      addWorldCollider(stormCenter.x + 21.5 + 0.6, stormCenter.z + 1.8 - 1.5, 1.8);
+      addWorldCollider(stormCenter.x + 21.5 + 2.6, stormCenter.z + 1.8 - 2.4, 1.4);
+
       // Hoge dennen rondom het kamp, met een opening bij de ingang en het dal.
       const tallPines = [];
       for (let i = 0; i < 28; i++) {
@@ -1376,6 +1408,18 @@
         training.add(mark);
       }
       scene.add(training);
+
+      // Hindernissen op het oefenveld.
+      for (const [sx, sz] of [[-5, -3], [-2, 4], [5, -1], [3, 5]]) {
+        addWorldCollider(stormTrainingCenter.x + sx, stormTrainingCenter.z + sz, 0.9);
+      }
+      addWorldCollider(stormTrainingCenter.x + 7, stormTrainingCenter.z + 5, 1.0);
+      for (let i = 0; i < 4; i++) {
+        addWorldCollider(stormTrainingCenter.x - 7 + i * 2.4, stormTrainingCenter.z + 8, 0.18);
+      }
+      for (let i = 0; i < 6; i++) {
+        addWorldCollider(stormTrainingCenter.x - 6 + i * 1.2, stormTrainingCenter.z - 8, 0.16);
+      }
 
       // Verborgen tunnel achter de waterval, aan de rand van het dal.
       const wf = new THREE.Group();
@@ -2008,6 +2052,32 @@
       return { x: resultX, z: resultZ };
     }
 
+    const playerBodyRadius = 0.42;
+    function resolveWorldColliders(x, z) {
+      for (let pass = 0; pass < 2; pass++) {
+        let pushed = false;
+        for (const collider of worldColliders) {
+          const dx = x - collider.x;
+          const dz = z - collider.z;
+          const minimum = collider.radius + playerBodyRadius;
+          const distanceSquared = dx * dx + dz * dz;
+          if (distanceSquared >= minimum * minimum) continue;
+          pushed = true;
+          const distance = Math.sqrt(distanceSquared);
+          if (distance < 0.0001) {
+            x = collider.x + minimum;
+            z = collider.z;
+            continue;
+          }
+          const scale = minimum / distance;
+          x = collider.x + dx * scale;
+          z = collider.z + dz * scale;
+        }
+        if (!pushed) break;
+      }
+      return { x, z };
+    }
+
     function animate() {
       requestAnimationFrame(animate);
       const delta = Math.min(clock.getDelta(), 0.04);
@@ -2034,8 +2104,9 @@
         let nextZ = previousZ + Math.cos(player.rotation.y) * playerSpeed * delta;
         const fenceResolved = resolveCampFence(previousX, previousZ, nextX, nextZ);
         const denResolved = resolveCampDens(previousX, previousZ, fenceResolved.x, fenceResolved.z);
-        player.position.x = THREE.MathUtils.clamp(denResolved.x, -84, 84);
-        player.position.z = THREE.MathUtils.clamp(denResolved.z, -84, 84);
+        const worldResolved = resolveWorldColliders(denResolved.x, denResolved.z);
+        player.position.x = THREE.MathUtils.clamp(worldResolved.x, -84, 84);
+        player.position.z = THREE.MathUtils.clamp(worldResolved.z, -84, 84);
         player.position.y = groundHeight(player.position.x, player.position.z);
 
         const distanceToSpring = Math.hypot(
