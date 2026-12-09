@@ -262,12 +262,12 @@
     sunlight.position.set(-25, 45, 18);
     sunlight.castShadow = true;
     sunlight.shadow.mapSize.set(4096, 4096);
-    sunlight.shadow.camera.left = -65;
-    sunlight.shadow.camera.right = 65;
-    sunlight.shadow.camera.top = 65;
-    sunlight.shadow.camera.bottom = -65;
+    sunlight.shadow.camera.left = -95;
+    sunlight.shadow.camera.right = 95;
+    sunlight.shadow.camera.top = 95;
+    sunlight.shadow.camera.bottom = -95;
     sunlight.shadow.camera.near = 1;
-    sunlight.shadow.camera.far = 150;
+    sunlight.shadow.camera.far = 200;
     sunlight.shadow.camera.updateProjectionMatrix();
     sunlight.shadow.bias = -0.00015;
     sunlight.shadow.normalBias = 0.035;
@@ -287,9 +287,72 @@
       return -worldSize / 2 + (index + 0.5) * worldChunkSize;
     }
 
+    const campCenter = { x: -22, z: 16 };
+    const campFenceRadius = 16;
+    const campPitRadius = 16.5;
+    const campPitWallWidth = 5;
+    const campPitDepth = 3.2;
+    const campPathAngles = [30, 205];
+    const campPathHalfWidth = 7;
+    const campNpcs = [];
+    const campDens = [];
+
+    // StormClan: een hoge heuvelrug in het noordwesten, boven een groot dal.
+    const stormCenter = { x: -58, z: -48 };
+    const stormRidgeRadius = 28;
+    const stormRidgeEdge = 13;
+    const stormRidgeHeight = 7;
+    const stormValleyCenter = { x: -16, z: -70 };
+    const stormValleyRadius = 34;
+    const stormValleyDepth = 5.5;
+    const stormCampClearance = 19;
+    const stormTrainingCenter = { x: -34, z: -30 };
+    const stormTrainingRadius = 10;
+    const stormCrystals = [];
+    const stormCrystalLights = [];
+    const stormWindGrass = [];
+    const stormWaterfallMaterials = [];
+    const stormCrystalMaterial = new THREE.MeshStandardMaterial({
+      color: 0x8fd8ff,
+      emissive: 0x2f8fd4,
+      emissiveIntensity: 0.55,
+      roughness: 0.28,
+      metalness: 0.12,
+      transparent: true,
+      opacity: 0.9
+    });
+    const inStormCamp = (x, z, padding = 0) =>
+      Math.hypot(x - stormCenter.x, z - stormCenter.z) < stormCampClearance + padding;
+    const inStormTraining = (x, z, padding = 0) =>
+      Math.hypot(x - stormTrainingCenter.x, z - stormTrainingCenter.z) < stormTrainingRadius + padding;
+
+    const inCamp = (x, z, padding = 0) =>
+      Math.hypot(x - campCenter.x, z - campCenter.z) < campPitRadius + padding;
+    const isCampPath = (angleDegrees) => campPathAngles.some(
+      (pathAngle) => Math.abs(((angleDegrees - pathAngle + 540) % 360) - 180) <= campPathHalfWidth
+    );
     function groundHeight(x, z) {
-      return Math.sin(x * 0.055) * 0.65 + Math.cos(z * 0.048) * 0.55
+      let base = Math.sin(x * 0.055) * 0.65 + Math.cos(z * 0.048) * 0.55
         + Math.sin((x + z) * 0.035) * 0.6;
+
+      const stormDistance = Math.hypot(x - stormCenter.x, z - stormCenter.z);
+      if (stormDistance < stormRidgeRadius) {
+        const ridge = Math.min((stormRidgeRadius - stormDistance) / stormRidgeEdge, 1);
+        const smoothRidge = ridge * ridge * (3 - 2 * ridge);
+        base += stormRidgeHeight * smoothRidge;
+      }
+      const valleyDistance = Math.hypot(x - stormValleyCenter.x, z - stormValleyCenter.z);
+      if (valleyDistance < stormValleyRadius) {
+        const valley = Math.min((stormValleyRadius - valleyDistance) / 18, 1);
+        const smoothValley = valley * valley * (3 - 2 * valley);
+        base -= stormValleyDepth * smoothValley;
+      }
+
+      const distanceToCamp = Math.hypot(x - campCenter.x, z - campCenter.z);
+      if (distanceToCamp >= campPitRadius) return base;
+      const wall = Math.min((campPitRadius - distanceToCamp) / campPitWallWidth, 1);
+      const smoothWall = wall * wall * (3 - 2 * wall);
+      return base - campPitDepth * smoothWall;
     }
 
     function makeGroundTexture() {
@@ -439,7 +502,8 @@
     for (let i = 0; i < 210; i++) {
       const x = (random() - 0.5) * 160;
       const z = (random() - 0.5) * 160;
-      if (Math.hypot(x, z) < 10 || Math.hypot(x - 34, z - 22) < 8) continue;
+      if (Math.hypot(x, z) < 10 || Math.hypot(x - 34, z - 22) < 8 || inCamp(x, z, 2)
+        || inStormCamp(x, z, 3) || inStormTraining(x, z, 3)) continue;
       forestMarkers.push({ x, z });
       treeInstances.push({
         x,
@@ -633,9 +697,799 @@
     spring.add(lintel);
     scene.add(spring);
 
+    function addClanCamp() {
+      const camp = new THREE.Group();
+      const baseY = groundHeight(campCenter.x, campCenter.z);
+      camp.position.set(campCenter.x, baseY, campCenter.z);
+
+      // Open plek: een ondiepe kom onder in de kuil.
+      const makeCampDisc = (radius, color, lift) => {
+        const geometry = new THREE.CircleGeometry(radius, 64);
+        geometry.rotateX(-Math.PI / 2);
+        const position = geometry.attributes.position;
+        for (let i = 0; i < position.count; i++) {
+          const localX = position.getX(i);
+          const localZ = position.getZ(i);
+          position.setY(i, groundHeight(campCenter.x + localX, campCenter.z + localZ) - baseY + lift);
+        }
+        geometry.computeVertexNormals();
+        const disc = new THREE.Mesh(
+          geometry,
+          new THREE.MeshStandardMaterial({ color, roughness: 1 })
+        );
+        disc.receiveShadow = true;
+        return disc;
+      };
+      camp.add(makeCampDisc(11.4, 0x8f7a58, 0.035));
+      camp.add(makeCampDisc(6.0, 0xa6906a, 0.045));
+
+      // Rotsachtige wand rond de kuil, met holen op alle randen.
+      const rockMat = new THREE.MeshStandardMaterial({ color: 0x7a766f, roughness: 0.96, flatShading: true });
+      const darkMat = new THREE.MeshStandardMaterial({ color: 0x241d18, roughness: 1 });
+      const denInsideMat = new THREE.MeshStandardMaterial({ color: 0x2a211a, roughness: 1 });
+      const mossMat = new THREE.MeshStandardMaterial({ color: 0x667a52, roughness: 1, flatShading: true });
+
+      const denAngles = [0, 45, 90, 135, 180, 225, 270, 315];
+      const denRadius = 11.0;
+      const denLength = 3.6;
+      const denWidth = 1.75;
+      const denHeight = 2.8;
+      const npcDenPresets = new Map([
+        [1, [0x8d8a82, 0xd9d2c1, 0xbfd36a]],
+        [3, [0x6b4a33, 0xd8b98a, 0xd5a842]],
+        [6, [0x9b7a58, 0xe4cda8, 0x9bc46c]]
+      ]);
+
+      for (let denIndex = 0; denIndex < denAngles.length; denIndex++) {
+        const angle = THREE.MathUtils.degToRad(denAngles[denIndex]);
+        const cosAngle = Math.cos(angle);
+        const sinAngle = Math.sin(angle);
+        const x = cosAngle * denRadius;
+        const z = sinAngle * denRadius;
+        const entranceOffset = groundHeight(campCenter.x + x, campCenter.z + z) - baseY;
+        const backRise = groundHeight(
+          campCenter.x + cosAngle * (denRadius + denLength),
+          campCenter.z + sinAngle * (denRadius + denLength)
+        ) - (baseY + entranceOffset);
+        const den = new THREE.Group();
+        den.position.set(x, entranceOffset, z);
+        // Local +z wijst naar het midden van het kamp; de gang loopt naar buiten.
+        den.rotation.y = -angle - Math.PI / 2;
+        const denCos = Math.cos(den.rotation.y);
+        const denSin = Math.sin(den.rotation.y);
+        const tunnelCenter = -denLength / 2;
+
+        // Donkere vloer die de helling van de kuil volgt.
+        const floorGeometry = new THREE.PlaneGeometry(denWidth - 0.12, denLength, 1, 10);
+        floorGeometry.rotateX(-Math.PI / 2);
+        floorGeometry.translate(0, 0, tunnelCenter);
+        const floorPositions = floorGeometry.attributes.position;
+        for (let i = 0; i < floorPositions.count; i++) {
+          const localX = floorPositions.getX(i);
+          const localZ = floorPositions.getZ(i);
+          const campX = x + localX * denCos + localZ * denSin;
+          const campZ = z - localX * denSin + localZ * denCos;
+          floorPositions.setY(
+            i,
+            groundHeight(campCenter.x + campX, campCenter.z + campZ) - baseY - entranceOffset + 0.05
+          );
+        }
+        floorGeometry.computeVertexNormals();
+        const floor = new THREE.Mesh(floorGeometry, denInsideMat);
+        floor.receiveShadow = true;
+        den.add(floor);
+
+        const ceiling = new THREE.Mesh(
+          new THREE.BoxGeometry(denWidth + 0.4, 0.28, denLength),
+          denInsideMat
+        );
+        ceiling.position.set(0, denHeight, tunnelCenter);
+        den.add(ceiling);
+
+        for (const side of [-1, 1]) {
+          const wall = new THREE.Mesh(
+            new THREE.BoxGeometry(0.32, denHeight, denLength),
+            denInsideMat
+          );
+          wall.position.set(side * (denWidth / 2 + 0.16), denHeight / 2, tunnelCenter);
+          den.add(wall);
+        }
+
+        const backWall = new THREE.Mesh(
+          new THREE.BoxGeometry(denWidth + 0.7, denHeight, 0.35),
+          denInsideMat
+        );
+        backWall.position.set(0, denHeight / 2, -denLength);
+        den.add(backWall);
+
+        // Rotsboog rond de ingang: een duidelijk donker hol tussen de keien.
+        const entranceRocks = [
+          [-1.62, 0.95, -0.55, 1.05, 1.55, 1.45],
+          [1.62, 0.95, -0.55, 1.05, 1.55, 1.45],
+          [0, 2.25, -0.7, 1.75, 0.85, 1.5],
+          [-1.35, 1.9, -1.9, 1.0, 1.0, 1.2],
+          [1.35, 1.9, -1.9, 1.0, 1.0, 1.2]
+        ];
+        for (const [rx, ry, rz, sx, sy, sz] of entranceRocks) {
+          const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(1, 0), rockMat);
+          rock.position.set(rx, ry, rz);
+          rock.scale.set(sx, sy, sz);
+          rock.rotation.set(rx * 0.3, rz * 0.5, ry * 0.12);
+          rock.castShadow = true;
+          rock.receiveShadow = true;
+          den.add(rock);
+        }
+
+        // Rotskap over de gang, zodat het hol in de kuilwand verdwijnt.
+        const rockCap = new THREE.Mesh(new THREE.DodecahedronGeometry(1, 0), rockMat);
+        rockCap.position.set(0, denHeight + 0.55, tunnelCenter - 0.2);
+        rockCap.scale.set(denWidth * 1.15, 1.0, denLength * 0.62);
+        rockCap.rotation.set(0.12, 0.4, 0);
+        rockCap.castShadow = true;
+        rockCap.receiveShadow = true;
+        den.add(rockCap);
+
+        const moss = new THREE.Mesh(new THREE.SphereGeometry(0.62, 7, 6), mossMat);
+        moss.position.set(0, denHeight + 1.2, tunnelCenter);
+        moss.scale.set(1.6, 0.34, 1.1);
+        den.add(moss);
+
+        campDens.push({
+          x,
+          z,
+          rotationY: den.rotation.y,
+          width: denWidth,
+          length: denLength
+        });
+
+        const npcPreset = npcDenPresets.get(denIndex);
+        if (npcPreset) {
+          const npc = makeCat(npcPreset[0], npcPreset[1], npcPreset[2]);
+          npc.scale.setScalar(0.92);
+          const npcLocalZ = -denLength + 0.95;
+          const npcCampX = x + npcLocalZ * denSin;
+          const npcCampZ = z + npcLocalZ * denCos;
+          npc.position.set(
+            0,
+            groundHeight(campCenter.x + npcCampX, campCenter.z + npcCampZ) - baseY - entranceOffset + 0.03,
+            npcLocalZ
+          );
+          npc.rotation.y = 0;
+          den.add(npc);
+          campNpcs.push({ mesh: npc, phase: denIndex * 1.4 });
+          const denGlow = new THREE.PointLight(0xffc487, 0.9, 4.5, 2);
+          denGlow.position.set(0, 1.35, -denLength + 0.8);
+          den.add(denGlow);
+        }
+
+        camp.add(den);
+      }
+
+      // Omheining van doorntakken.
+      const thornMat = new THREE.MeshStandardMaterial({ color: 0x4a3a28, roughness: 1 });
+      const brambleMat = new THREE.MeshStandardMaterial({ color: 0x5e4a2f, roughness: 1, flatShading: true });
+      const thornCount = 46;
+      for (let i = 0; i < thornCount; i++) {
+        const angle = (i / thornCount) * Math.PI * 2;
+        const deg = (angle * 180) / Math.PI;
+        if (isCampPath(deg)) continue; // twee kleine paadjes door de doornhaag
+        const radius = campFenceRadius + Math.sin(i * 1.7) * 0.45;
+        const x = Math.cos(angle) * radius;
+        const z = Math.sin(angle) * radius;
+        const y = groundHeight(campCenter.x + x, campCenter.z + z) - baseY;
+
+        const branch = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.16, 2.2 + (i % 3) * 0.35, 6), thornMat);
+        branch.position.set(x, y + 1.05, z);
+        branch.rotation.set(Math.sin(i * 2.1) * 0.35, angle, Math.cos(i * 1.3) * 0.35);
+        branch.castShadow = true;
+        branch.receiveShadow = true;
+        camp.add(branch);
+
+        const bramble = new THREE.Mesh(new THREE.IcosahedronGeometry(0.75, 0), brambleMat);
+        bramble.position.set(x + Math.cos(angle) * 0.2, y + 1.2 + (i % 2) * 0.35, z + Math.sin(angle) * 0.2);
+        bramble.scale.set(1.1, 0.9 + (i % 3) * 0.2, 1.0);
+        bramble.rotation.set(i * 0.7, i * 0.4, 0);
+        bramble.castShadow = true;
+        camp.add(bramble);
+
+        if (i % 2 === 0) {
+          const spike = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.7, 5), thornMat);
+          spike.position.set(x, y + 1.85, z);
+          spike.rotation.set(Math.PI / 2 + Math.sin(i) * 0.8, angle, 0);
+          camp.add(spike);
+        }
+      }
+
+      // Twee zandpaadjes die door de doornhaag naar de open plek lopen.
+      for (const pathAngle of campPathAngles) {
+        const angle = THREE.MathUtils.degToRad(pathAngle);
+        const cosAngle = Math.cos(angle);
+        const sinAngle = Math.sin(angle);
+        const innerRadius = 8.5;
+        const outerRadius = 21;
+        const pathGeometry = new THREE.PlaneGeometry(2.7, outerRadius - innerRadius, 1, 18);
+        pathGeometry.rotateX(-Math.PI / 2);
+        pathGeometry.translate(0, 0, (innerRadius + outerRadius) / 2);
+        const pathPositions = pathGeometry.attributes.position;
+        for (let i = 0; i < pathPositions.count; i++) {
+          const localX = pathPositions.getX(i);
+          const localZ = pathPositions.getZ(i);
+          const worldX = campCenter.x - localX * sinAngle + localZ * cosAngle;
+          const worldZ = campCenter.z + localX * cosAngle + localZ * sinAngle;
+          pathPositions.setX(i, worldX);
+          pathPositions.setZ(i, worldZ);
+          pathPositions.setY(i, groundHeight(worldX, worldZ) + 0.05);
+        }
+        pathGeometry.computeVertexNormals();
+        const path = new THREE.Mesh(
+          pathGeometry,
+          new THREE.MeshStandardMaterial({ color: 0x9c855f, roughness: 1 })
+        );
+        path.receiveShadow = true;
+        scene.add(path);
+      }
+
+      // Nesten en een kleine hoge steen in de open plek.
+      for (const [nx, nz] of [[3.6, 2.6], [5.3, -0.6], [1.6, 4.6], [4.8, 3.8]]) {
+        const nest = new THREE.Mesh(
+          new THREE.TorusGeometry(0.72, 0.22, 7, 14),
+          new THREE.MeshStandardMaterial({ color: 0x7a6848, roughness: 1 })
+        );
+        nest.rotation.x = Math.PI / 2;
+        nest.position.set(nx, 0.08, nz);
+        nest.scale.y = 0.5;
+        nest.receiveShadow = true;
+        camp.add(nest);
+        const moss = new THREE.Mesh(
+          new THREE.CircleGeometry(0.56, 10),
+          new THREE.MeshStandardMaterial({ color: 0x7f8a5a, roughness: 1 })
+        );
+        moss.rotation.x = -Math.PI / 2;
+        moss.position.set(nx, 0.09, nz);
+        camp.add(moss);
+      }
+
+      const ledge = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.45, 1.5), rockMat);
+      ledge.position.set(-1.2, 0.35, 2.0);
+      ledge.rotation.y = 0.4;
+      ledge.castShadow = true;
+      ledge.receiveShadow = true;
+      camp.add(ledge);
+
+      scene.add(camp);
+    }
+    addClanCamp();
+
+    function addStormClanCamp() {
+      const camp = new THREE.Group();
+      const baseY = groundHeight(stormCenter.x, stormCenter.z);
+      camp.position.set(stormCenter.x, baseY, stormCenter.z);
+
+      const rockMat = new THREE.MeshStandardMaterial({ color: 0x9aa0a0, roughness: 0.94, flatShading: true });
+      const lightRockMat = new THREE.MeshStandardMaterial({ color: 0xb4b9b7, roughness: 0.9, flatShading: true });
+      const darkRockMat = new THREE.MeshStandardMaterial({ color: 0x3d4245, roughness: 1 });
+      const mossMat = new THREE.MeshStandardMaterial({ color: 0x4f7149, roughness: 1, flatShading: true });
+      const deepMossMat = new THREE.MeshStandardMaterial({ color: 0x365538, roughness: 1 });
+      const woodMat = new THREE.MeshStandardMaterial({ color: 0x57412d, roughness: 1 });
+      const darkWoodMat = new THREE.MeshStandardMaterial({ color: 0x3b2c1f, roughness: 1 });
+      const ivyMat = new THREE.MeshStandardMaterial({ color: 0x3f6537, roughness: 1, flatShading: true });
+      const waterMat = new THREE.MeshStandardMaterial({
+        color: 0x7fd0e8, roughness: 0.18, metalness: 0.12,
+        transparent: true, opacity: 0.8, emissive: 0x1f5f7a, emissiveIntensity: 0.3
+      });
+      const crystalMat = stormCrystalMaterial;
+
+      const localGround = (x, z) => groundHeight(stormCenter.x + x, stormCenter.z + z) - baseY;
+      const addRock = (parent, x, y, z, sx, sy, sz, material = rockMat) => {
+        const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(1, 0), material);
+        rock.position.set(x, y, z);
+        rock.scale.set(sx, sy, sz);
+        rock.rotation.set(x * 0.21, z * 0.27, y * 0.13);
+        rock.castShadow = true;
+        rock.receiveShadow = true;
+        parent.add(rock);
+        return rock;
+      };
+      const addMoss = (parent, x, y, z, sx, sy, sz) => {
+        const moss = new THREE.Mesh(new THREE.SphereGeometry(1, 6, 5), mossMat);
+        moss.position.set(x, y, z);
+        moss.scale.set(sx, sy, sz);
+        parent.add(moss);
+        return moss;
+      };
+      const addCrystal = (parent, x, y, z, scale = 1) => {
+        for (let i = 0; i < 5; i++) {
+          const crystal = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.85, 5), crystalMat);
+          crystal.position.set(
+            x + Math.sin(i * 2.1) * 0.34 * scale,
+            y + 0.25 + (i % 2) * 0.16,
+            z + Math.cos(i * 1.7) * 0.3 * scale
+          );
+          crystal.rotation.set(Math.sin(i * 1.3) * 0.5, i * 0.9, Math.cos(i * 2.2) * 0.55);
+          crystal.scale.setScalar(scale);
+          parent.add(crystal);
+        }
+        const light = new THREE.PointLight(0x69c4ff, 0.4, 10, 2);
+        light.position.set(x, y + 0.9, z);
+        parent.add(light);
+        stormCrystalLights.push(light);
+      };
+      const addRoot = (parent, points, radius = 0.3, material = woodMat) => {
+        const curve = new THREE.CatmullRomCurve3(points.map((point) => new THREE.Vector3(point[0], point[1], point[2])));
+        const mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 22, radius, 6, false), material);
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        parent.add(mesh);
+        return mesh;
+      };
+      const addStonePath = (parent, x, z, angle, count, length, material = lightRockMat) => {
+        for (let i = 0; i < count; i++) {
+          const step = i * length;
+          const sx = x + Math.cos(angle) * step;
+          const sz = z + Math.sin(angle) * step;
+          const stone = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.12, 0.7), material);
+          stone.position.set(sx, localGround(sx, sz) + 0.07, sz);
+          stone.rotation.y = angle + (i % 2) * 0.15;
+          stone.receiveShadow = true;
+          parent.add(stone);
+        }
+      };
+
+      // Graspollen die in de wind bewegen.
+      const bladeGeometry = new THREE.PlaneGeometry(0.11, 1.25);
+      bladeGeometry.translate(0, 0.62, 0);
+      const bladeMaterial = new THREE.MeshStandardMaterial({
+        color: 0xa6bd77, roughness: 1, side: THREE.DoubleSide
+      });
+      let grassSeed = 5137;
+      const grassRandom = () => {
+        grassSeed = (grassSeed * 1664525 + 1013904223) >>> 0;
+        return grassSeed / 4294967296;
+      };
+      for (let i = 0; i < 46; i++) {
+        const angle = grassRandom() * Math.PI * 2;
+        const radius = 3.6 + grassRandom() * 14.5;
+        const lx = Math.cos(angle) * radius;
+        const lz = Math.sin(angle) * radius;
+        const tuft = new THREE.Group();
+        tuft.position.set(lx, localGround(lx, lz), lz);
+        const blades = 3 + Math.floor(grassRandom() * 3);
+        for (let b = 0; b < blades; b++) {
+          const blade = new THREE.Mesh(bladeGeometry, bladeMaterial);
+          blade.position.set((grassRandom() - 0.5) * 0.3, 0, (grassRandom() - 0.5) * 0.3);
+          blade.rotation.y = grassRandom() * Math.PI;
+          blade.scale.set(0.8 + grassRandom() * 0.6, 0.8 + grassRandom() * 0.8, 1);
+          tuft.add(blade);
+        }
+        camp.add(tuft);
+        stormWindGrass.push({ mesh: tuft, phase: grassRandom() * Math.PI * 2 });
+      }
+
+      // Grote Stormrots, midden in het kamp.
+      const stormRock = new THREE.Group();
+      stormRock.position.set(0, localGround(0, 0), 0);
+      addRock(stormRock, 0, 0.9, 0, 3.5, 1.7, 2.6);
+      addRock(stormRock, -1.1, 1.8, 0.3, 2.0, 1.4, 1.7);
+      const boltLower = new THREE.Mesh(new THREE.BoxGeometry(3.0, 1.4, 2.1), rockMat);
+      boltLower.position.set(0.9, 2.0, 0.1);
+      boltLower.rotation.y = 0.24;
+      stormRock.add(boltLower);
+      const boltMiddle = new THREE.Mesh(new THREE.BoxGeometry(2.1, 1.3, 1.55), lightRockMat);
+      boltMiddle.position.set(-0.2, 3.05, -0.1);
+      boltMiddle.rotation.set(0.06, -0.18, 0.1);
+      stormRock.add(boltMiddle);
+      const boltTop = new THREE.Mesh(new THREE.BoxGeometry(1.15, 1.7, 1.0), rockMat);
+      boltTop.position.set(0.75, 4.0, 0.05);
+      boltTop.rotation.set(-0.08, 0.3, -0.2);
+      stormRock.add(boltTop);
+      const boltPeak = new THREE.Mesh(new THREE.ConeGeometry(0.95, 4.4, 5), lightRockMat);
+      boltPeak.position.set(0.15, 5.25, -0.05);
+      boltPeak.rotation.set(0.1, 0.45, -0.07);
+      boltPeak.castShadow = true;
+      boltPeak.receiveShadow = true;
+      stormRock.add(boltPeak);
+      const boltSliver = new THREE.Mesh(new THREE.ConeGeometry(0.42, 2.6, 4), rockMat);
+      boltSliver.position.set(-0.9, 4.8, 0.45);
+      boltSliver.rotation.set(-0.18, 0.2, 0.22);
+      stormRock.add(boltSliver);
+      addCrystal(stormRock, 0.15, 4.5, 0.6, 0.85);
+      addCrystal(stormRock, 0.3, 2.5, 1.0, 1.15);
+      addCrystal(stormRock, -0.7, 1.4, 0.9, 0.8);
+      const speakingLedge = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.28, 1.2), lightRockMat);
+      speakingLedge.position.set(0, 0.72, 2.4);
+      speakingLedge.receiveShadow = true;
+      stormRock.add(speakingLedge);
+      addMoss(stormRock, -2.4, 1.7, 1.0, 1.2, 0.3, 1.0);
+      addMoss(stormRock, 2.1, 1.4, -1.0, 1.0, 0.26, 1.1);
+      camp.add(stormRock);
+
+      // Wachtsrots: hoogste punt van het kamp, met uitzicht naar het dal.
+      const watchRock = new THREE.Group();
+      watchRock.position.set(0, localGround(0, -13), -13);
+      const watchBase = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 2.3, 3.8, 6), rockMat);
+      watchBase.position.y = 1.9;
+      watchBase.castShadow = true;
+      watchBase.receiveShadow = true;
+      watchRock.add(watchBase);
+      const watchTop = new THREE.Mesh(new THREE.BoxGeometry(2.7, 0.45, 1.5), lightRockMat);
+      watchTop.position.y = 3.95;
+      watchTop.rotation.y = 0.2;
+      watchTop.castShadow = true;
+      watchRock.add(watchTop);
+      addRock(watchRock, -1.5, 1.1, 0.8, 1.4, 1.0, 1.3);
+      addRock(watchRock, 1.4, 0.9, -0.7, 1.2, 0.9, 1.2);
+      addMoss(watchRock, 0, 3.98, 0, 1.4, 0.18, 0.9);
+      camp.add(watchRock);
+      addStonePath(camp, 0, -3.7, -Math.PI / 2, 6, 1.55);
+
+      // Leiderhol: bovenop een kleine rotswand, via een smal stenig pad.
+      const leaderDen = new THREE.Group();
+      leaderDen.position.set(-8.8, localGround(-8.8, -8.2), -8.2);
+      const leaderWall = new THREE.Mesh(new THREE.BoxGeometry(5.2, 2.5, 2.1), rockMat);
+      leaderWall.position.y = 1.25;
+      leaderWall.rotation.y = 0.22;
+      leaderWall.castShadow = true;
+      leaderWall.receiveShadow = true;
+      leaderDen.add(leaderWall);
+      addRock(leaderDen, -2.7, 0.9, 0.7, 1.5, 1.25, 1.35);
+      addRock(leaderDen, 2.8, 0.85, 0.2, 1.25, 1.15, 1.25);
+      addRock(leaderDen, 0.2, 2.75, -1.15, 1.9, 1.0, 1.2);
+      addMoss(leaderDen, -2.6, 1.7, 0.9, 0.9, 0.2, 0.7);
+      addMoss(leaderDen, 2.7, 1.6, 0.4, 0.8, 0.18, 0.7);
+      const leaderLintel = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.32, 0.5), lightRockMat);
+      leaderLintel.position.set(1.2, 1.72, 1.2);
+      leaderLintel.rotation.y = 0.22;
+      leaderDen.add(leaderLintel);
+      const leaderHole = new THREE.Mesh(new THREE.SphereGeometry(0.95, 12, 10), darkRockMat);
+      leaderHole.position.set(1.2, 0.85, 1.08);
+      leaderHole.scale.set(0.95, 0.85, 0.22);
+      leaderDen.add(leaderHole);
+      const leaderLedge = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.45, 1.9), lightRockMat);
+      leaderLedge.position.set(-0.7, 2.7, 0.15);
+      leaderLedge.rotation.y = 0.12;
+      leaderLedge.castShadow = true;
+      leaderLedge.receiveShadow = true;
+      leaderDen.add(leaderLedge);
+      addMoss(leaderDen, -1.3, 2.96, 0.2, 1.2, 0.16, 0.8);
+      addMoss(leaderDen, 0.1, 2.96, 0, 0.9, 0.14, 0.7);
+      for (const [fx, fy, fz, rot] of [[-1.8, 3.06, 0.4, 0.3], [-0.9, 3.08, -0.2, 1.1], [0.2, 3.05, 0.3, -0.4]]) {
+        const feather = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.55, 5), new THREE.MeshStandardMaterial({ color: 0xe8e3d6, roughness: 0.8 }));
+        feather.position.set(fx, fy, fz);
+        feather.rotation.z = rot;
+        feather.rotation.x = 0.4;
+        leaderDen.add(feather);
+      }
+      addStonePath(camp, -5.2, -3.2, Math.atan2(-3, -3.6), 4, 1.3);
+      camp.add(leaderDen);
+
+      // Genezershol: grote overgroeide boomstronk met kruidenrekken en waterpoeltjes.
+      const medicineDen = new THREE.Group();
+      medicineDen.position.set(9.2, localGround(9.2, 6.8), 6.8);
+      const stump = new THREE.Mesh(new THREE.CylinderGeometry(2.25, 2.75, 3.0, 12), materials.trunk);
+      stump.position.y = 1.5;
+      stump.castShadow = true;
+      stump.receiveShadow = true;
+      medicineDen.add(stump);
+      const stumpTop = new THREE.Mesh(
+        new THREE.CircleGeometry(2.2, 12),
+        new THREE.MeshStandardMaterial({ color: 0x9c8464, roughness: 1 })
+      );
+      stumpTop.rotation.x = -Math.PI / 2;
+      stumpTop.position.y = 3.01;
+      medicineDen.add(stumpTop);
+      const medicineHole = new THREE.Mesh(new THREE.SphereGeometry(1.05, 12, 10), darkWoodMat);
+      medicineHole.position.set(-1.5, 0.85, -1.35);
+      medicineHole.scale.set(0.9, 0.9, 0.3);
+      medicineDen.add(medicineHole);
+      for (const [ix, iy, iz, s] of [[-1.7, 1.9, 1.0, 0.9], [0.8, 2.2, 1.6, 0.7], [1.8, 1.2, -0.9, 0.8], [-0.6, 2.6, -1.3, 0.65]]) {
+        const ivy = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 0), ivyMat);
+        ivy.position.set(ix, iy, iz);
+        ivy.scale.set(s, s * 0.45, s * 0.8);
+        medicineDen.add(ivy);
+      }
+      for (const side of [-1, 1]) {
+        const rack = new THREE.Mesh(new THREE.BoxGeometry(0.35, 1.5, 1.0), darkWoodMat);
+        rack.position.set(side * 2.25, 0.8, -0.4);
+        medicineDen.add(rack);
+        for (let h = 0; h < 3; h++) {
+          const herb = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.55, 5), ivyMat);
+          herb.position.set(side * 2.25, 0.7 + h * 0.45, -0.4);
+          herb.rotation.z = 0.3 * side;
+          medicineDen.add(herb);
+        }
+      }
+      const medicinePool = new THREE.Mesh(new THREE.CircleGeometry(0.7, 14), waterMat);
+      medicinePool.rotation.x = -Math.PI / 2;
+      medicinePool.position.set(-2.4, 0.06, 1.0);
+      medicineDen.add(medicinePool);
+      const medicineGlow = new THREE.PointLight(0x9fe3b1, 0.55, 6, 2);
+      medicineGlow.position.set(-1.2, 1.2, -1.0);
+      medicineDen.add(medicineGlow);
+      addMoss(medicineDen, 0, 2.95, 0, 1.8, 0.22, 1.5);
+      camp.add(medicineDen);
+
+      // Leerlingenhol: onder een wirwar van wortels, met een grote open ingang.
+      const apprenticeDen = new THREE.Group();
+      apprenticeDen.position.set(10.2, localGround(10.2, -6.6), -6.6);
+      addRock(apprenticeDen, 0, 0.8, 0, 3.2, 1.5, 2.7, rockMat);
+      const apprenticeHole = new THREE.Mesh(new THREE.SphereGeometry(1.2, 12, 10), darkRockMat);
+      apprenticeHole.position.set(-1.5, 0.85, 1.0);
+      apprenticeHole.scale.set(0.85, 0.9, 0.28);
+      apprenticeDen.add(apprenticeHole);
+      addRoot(apprenticeDen, [[-3.6, 0.1, 0.6], [-2.4, 1.8, 0.2], [-1.2, 2.7, 0.4], [0.4, 1.9, 0.5]], 0.34);
+      addRoot(apprenticeDen, [[-3.2, 0.2, -0.8], [-1.8, 2.2, -0.4], [0.2, 2.9, -0.1], [2.4, 1.7, 0.2]], 0.3);
+      addRoot(apprenticeDen, [[-3.8, 0.3, 1.5], [-2.2, 1.1, 1.2], [-0.6, 1.7, 0.8], [1.0, 1.0, 0.6]], 0.26);
+      addRoot(apprenticeDen, [[2.6, 0.1, -1.4], [2.0, 1.6, -0.6], [1.3, 2.5, 0.4], [0.8, 1.0, 1.2]], 0.24);
+      const scratchRock = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.0, 0.5), lightRockMat);
+      scratchRock.position.set(-2.8, 0.5, -1.0);
+      scratchRock.rotation.y = 0.4;
+      apprenticeDen.add(scratchRock);
+      for (let i = 0; i < 4; i++) {
+        const scratch = new THREE.Mesh(
+          new THREE.BoxGeometry(0.05, 0.75, 0.03),
+          new THREE.MeshStandardMaterial({ color: 0xd7d9d2, roughness: 1 })
+        );
+        scratch.position.set(-2.85 + i * 0.14, 0.55, -0.72);
+        scratch.rotation.z = 0.35;
+        apprenticeDen.add(scratch);
+      }
+      addMoss(apprenticeDen, 0.6, 0.2, 1.8, 1.3, 0.22, 1.0);
+      camp.add(apprenticeDen);
+
+      // Oudstenhol: beschutte grot met een dikke overhangende rots.
+      const elderDen = new THREE.Group();
+      elderDen.position.set(-9.6, localGround(-9.6, 6.2), 6.2);
+      const elderOverhang = new THREE.Mesh(new THREE.BoxGeometry(5.0, 0.65, 3.4), rockMat);
+      elderOverhang.position.set(0, 2.2, 0);
+      elderOverhang.rotation.set(0.08, 0.18, -0.06);
+      elderOverhang.castShadow = true;
+      elderOverhang.receiveShadow = true;
+      elderDen.add(elderOverhang);
+      addRock(elderDen, -2.1, 1.1, -1.0, 1.3, 1.4, 1.4);
+      addRock(elderDen, 1.9, 1.1, -1.2, 1.4, 1.5, 1.3);
+      addRock(elderDen, 0, 1.1, -1.9, 1.6, 1.3, 1.0);
+      const elderHole = new THREE.Mesh(new THREE.SphereGeometry(1.0, 12, 10), darkRockMat);
+      elderHole.position.set(0, 0.8, 1.05);
+      elderHole.scale.set(1.0, 0.85, 0.32);
+      elderDen.add(elderHole);
+      addMoss(elderDen, -1.4, 0.15, 1.0, 1.0, 0.18, 0.8);
+      addMoss(elderDen, 1.1, 2.35, 0.6, 1.1, 0.18, 0.8);
+      for (let i = 0; i < 4; i++) {
+        const relic = new THREE.Mesh(new THREE.DodecahedronGeometry(0.16, 0), lightRockMat);
+        relic.position.set(-2.6 + i * 0.34, 0.15 + (i === 3 ? 0.24 : 0), 2.1);
+        elderDen.add(relic);
+      }
+      const elderFeather = new THREE.Mesh(
+        new THREE.ConeGeometry(0.05, 0.45, 5),
+        new THREE.MeshStandardMaterial({ color: 0xded8c8, roughness: 0.85 })
+      );
+      elderFeather.position.set(-2.2, 0.42, 2.1);
+      elderFeather.rotation.z = 0.8;
+      elderDen.add(elderFeather);
+      camp.add(elderDen);
+
+      // Jagershol: hol onder een gevallen stam en wortelbogen.
+      const warriorDen = new THREE.Group();
+      warriorDen.position.set(-11.2, localGround(-11.2, -0.4), -0.4);
+      const fallenLog = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.8, 6.4, 10), materials.trunk);
+      fallenLog.position.set(0, 1.35, 0);
+      fallenLog.rotation.set(0.1, 0.2, Math.PI / 2);
+      fallenLog.castShadow = true;
+      fallenLog.receiveShadow = true;
+      warriorDen.add(fallenLog);
+      const warriorHole = new THREE.Mesh(new THREE.SphereGeometry(1.1, 12, 10), darkWoodMat);
+      warriorHole.position.set(0.2, 0.85, 0.95);
+      warriorHole.scale.set(1.05, 0.88, 0.3);
+      warriorDen.add(warriorHole);
+      addRoot(warriorDen, [[-2.8, 0.1, 1.2], [-1.4, 1.9, 1.0], [0.6, 2.4, 0.6], [2.6, 1.2, 0.2]], 0.28);
+      addRoot(warriorDen, [[-3.0, 0.2, -0.8], [-1.2, 1.4, -0.4], [1.0, 2.0, 0.3], [2.8, 1.0, 0.8]], 0.24);
+      addMoss(warriorDen, -1.0, 0.2, 1.8, 1.2, 0.2, 0.9);
+      camp.add(warriorDen);
+
+      // Worteltunnels tussen de holen.
+      addRoot(camp, [[-12, 0.2, 2.2], [-8.5, 1.7, 2.8], [-4.5, 0.5, 3.4], [-1.5, 0.2, 3.1]], 0.34);
+      addRoot(camp, [[6.5, 0.2, 2.8], [7.8, 1.6, 1.2], [9.0, 0.9, -1.4], [10.3, 0.2, -3.0]], 0.3);
+      addRoot(camp, [[-3.2, 0.2, -3.0], [-1.2, 1.5, -5.2], [2.0, 0.7, -5.6], [4.8, 0.2, -4.2]], 0.26);
+
+      // Kampingang in het zuiden, tussen twee keien en een poort van takken.
+      const gate = new THREE.Group();
+      gate.position.set(0, localGround(0, 13.5), 13.5);
+      for (const side of [-1, 1]) {
+        addRock(gate, side * 3.1, 0.8, 0, 1.35, 1.4, 1.5);
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.38, 4.2, 7), woodMat);
+        post.position.set(side * 2.2, 2.0, 0);
+        post.rotation.z = side * 0.16;
+        gate.add(post);
+        addMoss(gate, side * 2.2, 4.0, 0, 0.6, 0.25, 0.5);
+      }
+      const gateBeam = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.26, 4.7, 7), woodMat);
+      gateBeam.position.set(0, 4.0, 0);
+      gateBeam.rotation.z = Math.PI / 2;
+      gate.add(gateBeam);
+      addRoot(gate, [[-3.0, 0.4, -0.8], [-1.8, 2.3, -0.4], [0, 3.4, 0], [1.8, 2.3, -0.4], [3.0, 0.4, -0.8]], 0.24);
+      camp.add(gate);
+      addStonePath(camp, 0, 8.2, Math.PI / 2, 7, 1.5);
+      addStonePath(camp, 0, -2.0, Math.PI / 2, 4, 1.3);
+
+      // Mos tussen de stenen en een paar losse keien in het kamp.
+      for (const [mx, mz] of [[-3, 7], [4, 8], [-5, -4], [5, -3], [-6, 1], [7, 2]]) {
+        addMoss(camp, mx, localGround(mx, mz) + 0.08, mz, 0.7, 0.16, 0.6);
+        addRock(camp, mx + 0.9, localGround(mx, mz) + 0.25, mz + 0.5, 0.35, 0.3, 0.35, lightRockMat);
+      }
+
+      scene.add(camp);
+
+      // Hoge dennen rondom het kamp, met een opening bij de ingang en het dal.
+      const tallPines = [];
+      for (let i = 0; i < 28; i++) {
+        const angle = (i / 28) * Math.PI * 2 + 0.16;
+        const deg = (angle * 180) / Math.PI;
+        if (Math.abs(((deg - 90 + 540) % 360) - 180) < 16) continue;
+        if (Math.abs(((deg - 0 + 540) % 360) - 180) < 20) continue;
+        const radius = 21.5 + (i % 4) * 1.9;
+        tallPines.push({
+          x: stormCenter.x + Math.cos(angle) * radius,
+          z: stormCenter.z + Math.sin(angle) * radius,
+          scale: 1.25 + ((i * 37) % 9) / 9 * 0.5,
+          kind: "pine"
+        });
+      }
+      scene.add(addForestTrees(tallPines));
+
+      // Oefenveld buiten het kamp.
+      const training = new THREE.Group();
+      const trainingY = groundHeight(stormTrainingCenter.x, stormTrainingCenter.z);
+      training.position.set(stormTrainingCenter.x, trainingY, stormTrainingCenter.z);
+      const trainingGround = new THREE.Mesh(
+        new THREE.CircleGeometry(stormTrainingRadius, 40),
+        new THREE.MeshStandardMaterial({ color: 0x7c7456, roughness: 1 })
+      );
+      trainingGround.rotation.x = -Math.PI / 2;
+      trainingGround.position.y = 0.04;
+      trainingGround.receiveShadow = true;
+      training.add(trainingGround);
+      for (const [sx, sz] of [[-5, -3], [-2, 4], [5, -1], [3, 5]]) {
+        const stump = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.85, 1.0, 8), materials.trunk);
+        stump.position.set(sx, 0.5, sz);
+        stump.castShadow = true;
+        stump.receiveShadow = true;
+        training.add(stump);
+      }
+      for (let i = 0; i < 4; i++) {
+        const stake = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 1.2, 6), woodMat);
+        stake.position.set(-7 + i * 2.4, 0.6, 8);
+        training.add(stake);
+        const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 2.2, 6), darkWoodMat);
+        bar.position.set(-6.0 + i * 2.4, 1.15, 8);
+        bar.rotation.z = Math.PI / 2;
+        training.add(bar);
+      }
+      for (let i = 0; i < 6; i++) {
+        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 1.6, 6), woodMat);
+        pole.position.set(-6 + i * 1.2, 0.8, -8);
+        training.add(pole);
+      }
+      addRock(training, 7, 0.65, 5, 1.0, 0.8, 0.9, rockMat);
+      for (let i = 0; i < 3; i++) {
+        const mark = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.05, 0.05), new THREE.MeshStandardMaterial({ color: 0xd9dbd2, roughness: 1 }));
+        mark.position.set(7, 0.9 + i * 0.16, 5.75);
+        training.add(mark);
+      }
+      scene.add(training);
+
+      // Verborgen tunnel achter de waterval, aan de rand van het dal.
+      const wf = new THREE.Group();
+      const wfLocalX = 21.5;
+      const wfLocalZ = 1.8;
+      const wfBaseY = groundHeight(stormCenter.x + wfLocalX + 3.2, stormCenter.z + wfLocalZ + 2.2);
+      wf.position.set(wfLocalX, wfBaseY - baseY, wfLocalZ);
+      const cliffRocks = [
+        [-1.6, 1.2, -1.2, 2.4, 2.0, 2.2],
+        [0.6, 2.8, -1.5, 3.0, 3.8, 2.6],
+        [1.2, 5.2, -0.8, 2.2, 2.0, 2.0],
+        [-2.2, 3.4, 0.6, 1.7, 2.6, 1.9],
+        [2.6, 0.8, -2.4, 1.5, 1.3, 2.0],
+        [-1.4, 5.4, 0.6, 1.5, 1.4, 1.3]
+      ];
+      for (const [rx, ry, rz, sx, sy, sz] of cliffRocks) {
+        addRock(wf, rx, ry, rz, sx, sy, sz, rockMat);
+      }
+      addMoss(wf, -0.4, 5.7, 0.6, 1.6, 0.28, 1.1);
+      addMoss(wf, 1.4, 4.8, -1.0, 1.0, 0.2, 0.8);
+
+      const waterTexture = (() => {
+        const canvas = document.createElement("canvas");
+        canvas.width = 64;
+        canvas.height = 256;
+        const context = canvas.getContext("2d");
+        context.fillStyle = "rgba(126, 197, 219, 0.62)";
+        context.fillRect(0, 0, canvas.width, canvas.height);
+        for (let i = 0; i < 46; i++) {
+          context.fillStyle = "rgba(244, 253, 255, " + (0.3 + (i % 5) * 0.1) + ")";
+          context.fillRect((i * 17) % 64, (i * 53) % 256, 1 + (i % 3), 14 + (i % 4) * 12);
+        }
+        const texture = new THREE.CanvasTexture(canvas);
+        texture.colorSpace = THREE.SRGBColorSpace;
+        texture.wrapS = THREE.RepeatWrapping;
+        texture.wrapT = THREE.RepeatWrapping;
+        texture.repeat.set(1, 2.2);
+        return texture;
+      })();
+      const waterfallMaterial = new THREE.MeshStandardMaterial({
+        map: waterTexture,
+        color: 0xbfeaff,
+        transparent: true,
+        opacity: 0.82,
+        roughness: 0.2,
+        emissive: 0x2f7f9f,
+        emissiveIntensity: 0.24,
+        side: THREE.DoubleSide
+      });
+      stormWaterfallMaterials.push(waterfallMaterial);
+      const waterfall = new THREE.Mesh(new THREE.PlaneGeometry(3.0, 8.6), waterfallMaterial);
+      waterfall.position.set(2.45, 4.2, 0);
+      waterfall.rotation.y = Math.PI / 2;
+      wf.add(waterfall);
+
+      const waterfallPool = new THREE.Mesh(new THREE.CircleGeometry(3.5, 22), waterMat);
+      waterfallPool.rotation.x = -Math.PI / 2;
+      waterfallPool.position.set(4.4, 0.12, 0.8);
+      wf.add(waterfallPool);
+      for (let i = 0; i < 4; i++) {
+        const mist = new THREE.Mesh(
+          new THREE.SphereGeometry(0.9 + i * 0.15, 8, 6),
+          new THREE.MeshStandardMaterial({
+            color: 0xe8f7ff, transparent: true, opacity: 0.14, roughness: 1, depthWrite: false
+          })
+        );
+        mist.position.set(2.2 + i * 0.5, 0.8 + i * 0.4, 0.4 + (i % 2) * 0.8);
+        mist.scale.set(1.3, 0.65, 1.1);
+        wf.add(mist);
+      }
+
+      // Verborgen hol achter de waterval.
+      const hiddenMouth = new THREE.Mesh(new THREE.SphereGeometry(1.15, 14, 12), darkRockMat);
+      hiddenMouth.position.set(1.7, 1.2, 0);
+      hiddenMouth.scale.set(0.4, 1.05, 1.35);
+      wf.add(hiddenMouth);
+      const hiddenTunnel = new THREE.Mesh(new THREE.BoxGeometry(3.2, 2.3, 2.2), darkRockMat);
+      hiddenTunnel.position.set(0.2, 1.2, 0);
+      wf.add(hiddenTunnel);
+      addCrystal(wf, 1.1, 1.2, 0, 1.0);
+      const runeMat = new THREE.MeshStandardMaterial({
+        color: 0x2c3236, emissive: 0x1d6f9f, emissiveIntensity: 0.7, roughness: 0.9
+      });
+      for (let i = 0; i < 3; i++) {
+        const runeStone = new THREE.Mesh(new THREE.BoxGeometry(0.5, 1.5 - i * 0.2, 0.18), runeMat);
+        runeStone.position.set(-1.2 + i * 0.55, 0.8, 1.2 - i * 0.2);
+        runeStone.rotation.y = -0.4 + i * 0.3;
+        wf.add(runeStone);
+      }
+      camp.add(wf);
+
+      // NPC-katten in en rond het kamp.
+      const addStormNpc = (x, z, y, rotation, colors, phase, scale = 1) => {
+        const npc = makeCat(colors[0], colors[1], colors[2]);
+        npc.position.set(stormCenter.x + x, y, stormCenter.z + z);
+        npc.rotation.y = rotation;
+        npc.scale.setScalar(scale);
+        scene.add(npc);
+        campNpcs.push({ mesh: npc, phase });
+        return npc;
+      };
+      addStormNpc(-8.9, -8.0, baseY + localGround(-8.9, -8.0) + 2.96, Math.PI / 4, [0x898b88, 0xdfd9c9, 0x87c3d6], 0.4, 1.02);
+      addStormNpc(6.0, 4.2, baseY + localGround(6.0, 4.2), -Math.PI * 0.75, [0x6f6a63, 0xd8cfbe, 0x9bd2a4], 1.8);
+      addStormNpc(-7.2, 4.2, baseY + localGround(-7.2, 4.2), Math.PI * 0.75, [0x9c8b75, 0xe2d6bf, 0xc4ce7a], 3.1, 0.92);
+      addStormNpc(-4.5, 8.8, baseY + localGround(-4.5, 8.8), Math.PI * 0.5, [0x7a6a58, 0xe0d2ba, 0x9bc46c], 5.0, 0.9);
+      addStormNpc(-34 + 2, -30 + 4, groundHeight(stormTrainingCenter.x + 2, stormTrainingCenter.z + 4), -2.2, [0x8b7a63, 0xe4d6bb, 0xc0d47a], 2.2, 0.86);
+    }
+    addStormClanCamp();
+
     setCatTextureAnisotropy(renderer.capabilities.getMaxAnisotropy());
     const player = makeCat();
-    player.position.set(0, groundHeight(0, 0), 0);
+    // Start net buiten het kamp, voor het zuidelijke paadje door de doornhaag.
+    player.position.set(-5.11, groundHeight(-5.11, 25.75), 25.75);
+    player.rotation.y = -Math.PI * 2 / 3;
     scene.add(player);
     const playerFallbackParts = [...player.children];
     const showCatModelFallback = (error) => {
@@ -712,6 +1566,8 @@
       };
       const hasClearance = (x, z) => Math.hypot(x, z) < 7
         || Math.hypot(x - spring.position.x, z - spring.position.z) < 7
+        || Math.hypot(x - campCenter.x, z - campCenter.z) < campPitRadius + 3
+        || inStormCamp(x, z, 4) || inStormTraining(x, z, 2)
         || herbSpots.some(([herbX, herbZ]) => Math.hypot(x - herbX, z - herbZ) < 2.5);
 
       const grassCapacity = 2800;
@@ -875,6 +1731,28 @@
         context.arc(point.x, point.y, 1.5, 0, Math.PI * 2);
         context.fill();
       }
+
+      const campPoint = mapPosition(campCenter.x, campCenter.z);
+      context.fillStyle = "#9c855f";
+      context.beginPath();
+      context.arc(campPoint.x, campPoint.y, 7, 0, Math.PI * 2);
+      context.fill();
+      context.strokeStyle = "#4a3a28";
+      context.lineWidth = 1.5;
+      context.stroke();
+
+      const stormPoint = mapPosition(stormCenter.x, stormCenter.z);
+      context.fillStyle = "#6b7d72";
+      context.beginPath();
+      context.arc(stormPoint.x, stormPoint.y, 7, 0, Math.PI * 2);
+      context.fill();
+      context.strokeStyle = "#394943";
+      context.lineWidth = 1.5;
+      context.stroke();
+      context.fillStyle = "#84d8ff";
+      context.beginPath();
+      context.arc(stormPoint.x, stormPoint.y - 2.5, 2, 0, Math.PI * 2);
+      context.fill();
 
       const springPoint = mapPosition(spring.position.x, spring.position.z);
       context.fillStyle = "#74d2d0";
@@ -1071,6 +1949,10 @@
       sunlight.position.set(Math.cos(sunAngle) * 32, 8 + daylight * 38, Math.sin(sunAngle) * 32);
       sunlight.castShadow = daylight > 0.08;
       renderer.toneMappingExposure = 0.78 + daylight * 0.34;
+      stormCrystalMaterial.emissiveIntensity = 0.45 + (1 - daylight) * 1.65;
+      for (const light of stormCrystalLights) {
+        light.intensity = 0.12 + (1 - daylight) * 1.25;
+      }
 
       if (elapsed - lastWorldTimeUpdate >= 0.25) {
         const gameMinutes = cycleSeconds < DAY_LENGTH_SECONDS
@@ -1082,6 +1964,48 @@
         worldTimeLabel.textContent = `${cycleSeconds < DAY_LENGTH_SECONDS ? "Dag" : "Nacht"} · ${hours}:${minutes}`;
         lastWorldTimeUpdate = elapsed;
       }
+    }
+
+    function resolveCampFence(previousX, previousZ, nextX, nextZ) {
+      const offsetX = nextX - campCenter.x;
+      const offsetZ = nextZ - campCenter.z;
+      const radius = Math.hypot(offsetX, offsetZ);
+      if (radius < 0.0001) return { x: nextX, z: nextZ };
+      const angleDegrees = (THREE.MathUtils.radToDeg(Math.atan2(offsetZ, offsetX)) + 360) % 360;
+      const band = 1.1;
+      if (isCampPath(angleDegrees) || radius <= campFenceRadius - band || radius >= campFenceRadius + band) {
+        return { x: nextX, z: nextZ };
+      }
+      const previousRadius = Math.hypot(previousX - campCenter.x, previousZ - campCenter.z);
+      const targetRadius = previousRadius <= campFenceRadius ? campFenceRadius - band : campFenceRadius + band;
+      const scale = targetRadius / radius;
+      return { x: campCenter.x + offsetX * scale, z: campCenter.z + offsetZ * scale };
+    }
+
+    function resolveCampDens(previousX, previousZ, nextX, nextZ) {
+      let resultX = nextX;
+      let resultZ = nextZ;
+      for (const den of campDens) {
+        const baseX = campCenter.x + den.x;
+        const baseZ = campCenter.z + den.z;
+        const relativeX = resultX - baseX;
+        const relativeZ = resultZ - baseZ;
+        if (Math.hypot(relativeX, relativeZ) > den.length + den.width + 2) continue;
+        const cos = Math.cos(den.rotationY);
+        const sin = Math.sin(den.rotationY);
+        let localX = relativeX * cos - relativeZ * sin;
+        let localZ = relativeX * sin + relativeZ * cos;
+        if (localZ > 0.8 || localZ < -den.length - 0.6) continue;
+        if (Math.abs(localX) > den.width / 2 + 0.8) continue;
+        const sideLimit = den.width / 2 - 0.42;
+        localZ = Math.max(localZ, -den.length + 0.5);
+        if (Math.abs(localX) > sideLimit) {
+          localX = Math.sign(localX || 1) * sideLimit;
+        }
+        resultX = baseX + localX * cos + localZ * sin;
+        resultZ = baseZ - localX * sin + localZ * cos;
+      }
+      return { x: resultX, z: resultZ };
     }
 
     function animate() {
@@ -1104,10 +2028,14 @@
       if (!gameEnded) {
         const turnSpeed = THREE.MathUtils.lerp(2.15, 1.55, Math.min(Math.abs(playerSpeed) / 5.2, 1));
         player.rotation.y += turning * turnSpeed * delta;
-        player.position.x += Math.sin(player.rotation.y) * playerSpeed * delta;
-        player.position.z += Math.cos(player.rotation.y) * playerSpeed * delta;
-        player.position.x = THREE.MathUtils.clamp(player.position.x, -84, 84);
-        player.position.z = THREE.MathUtils.clamp(player.position.z, -84, 84);
+        const previousX = player.position.x;
+        const previousZ = player.position.z;
+        let nextX = previousX + Math.sin(player.rotation.y) * playerSpeed * delta;
+        let nextZ = previousZ + Math.cos(player.rotation.y) * playerSpeed * delta;
+        const fenceResolved = resolveCampFence(previousX, previousZ, nextX, nextZ);
+        const denResolved = resolveCampDens(previousX, previousZ, fenceResolved.x, fenceResolved.z);
+        player.position.x = THREE.MathUtils.clamp(denResolved.x, -84, 84);
+        player.position.z = THREE.MathUtils.clamp(denResolved.z, -84, 84);
         player.position.y = groundHeight(player.position.x, player.position.z);
 
         const distanceToSpring = Math.hypot(
@@ -1176,11 +2104,23 @@
         herb.mesh.rotation.y += delta * 0.45;
       }
 
+      for (const tuft of stormWindGrass) {
+        tuft.mesh.rotation.z = Math.sin(elapsed * 1.75 + tuft.phase) * 0.24
+          + Math.sin(elapsed * 3.4 + tuft.phase * 1.7) * 0.08;
+        tuft.mesh.rotation.x = Math.cos(elapsed * 1.35 + tuft.phase) * 0.12;
+      }
+      for (const material of stormWaterfallMaterials) {
+        if (material.map) material.map.offset.y -= delta * 1.15;
+      }
+
       const moving = Math.abs(playerSpeed) > 0.18 && !gameEnded;
       const bob = moving ? Math.max(0, Math.sin(playerGaitPhase * 2)) * (0.012 + Math.min(Math.abs(playerSpeed) / 8.6, 1) * 0.038) : 0;
       player.position.y = groundHeight(player.position.x, player.position.z) + bob;
       animateCatPose(player, elapsed, moving ? playerSpeed : 0, playerGaitPhase, turning, delta);
       animateCatPose(rival, elapsed, rivalMoving ? 2.1 : 0, rivalGaitPhase, 0, delta);
+      for (const npc of campNpcs) {
+        animateCatPose(npc.mesh, elapsed + npc.phase, 0, npc.phase, 0, delta);
+      }
 
       const horizontalDistance = cameraDistance * Math.cos(cameraOrbitPitch);
       const orbitYaw = player.rotation.y + Math.PI + cameraOrbitYaw;

@@ -1028,4 +1028,4 @@ export function loadCatModel(
   });
 }
 
-export { makeCat, animateCatPose, buildPartsCatModel, createCatFromVersion };
+export { makeCat, animateCatPose, buildPartsCatModel };
