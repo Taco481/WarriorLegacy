@@ -177,12 +177,260 @@
       cursor: pointer;
     }
 
+    #rank-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    #rank-badge {
+      padding: 4px 10px;
+      border: 1px solid #d7bd75aa;
+      border-radius: 999px;
+      color: #f4dda0;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+
+    #point-label { color: #cfe0d2; font-size: 11px; }
+
+    #promotion-track {
+      height: 7px;
+      margin-top: 6px;
+      overflow: hidden;
+      border-radius: 99px;
+      background: #344238;
+    }
+
+    #promotion-fill {
+      width: 0%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #7fbf8a, #f0d98d);
+      transition: width .3s;
+    }
+
+    #stats-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 7px;
+      color: #b9cbbd;
+      font-size: 10.5px;
+    }
+
+    #quest-tracker {
+      display: grid;
+      gap: 4px;
+      margin-top: 9px;
+      padding-top: 9px;
+      border-top: 1px solid #d6c68b33;
+      font-size: 11.5px;
+      line-height: 1.45;
+      color: #e4e6d6;
+    }
+
+    #quest-tracker .quest-name { color: #f4dda0; font-weight: 700; }
+    #quest-tracker .quest-objective { color: #cfe0d2; }
+    #quest-tracker .quest-done { color: #84c598; }
+
+    #toasts {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      z-index: 20;
+      display: grid;
+      gap: 8px;
+      width: min(430px, calc(100vw - 32px));
+      transform: translateX(-50%);
+      pointer-events: none;
+    }
+
+    .toast {
+      padding: 10px 14px;
+      border: 1px solid #d6c68b66;
+      border-radius: 10px;
+      background: #15221ae8;
+      color: #f4f0dc;
+      font-size: 12.5px;
+      line-height: 1.4;
+      text-align: center;
+      box-shadow: 0 8px 24px #0006;
+      animation: toast-in .25s ease-out;
+    }
+
+    .toast.good { border-color: #8fc79a; }
+    .toast.bad { border-color: #d98b74; }
+    .toast.gold { border-color: #e8cf84; color: #f7e9b8; }
+
+    @keyframes toast-in {
+      from { opacity: 0; transform: translateY(-7px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: grid;
+      place-items: center;
+      padding: 22px;
+      background: #08100bd9;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity .25s, visibility .25s;
+      pointer-events: none;
+    }
+
+    .overlay.visible {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .overlay-card {
+      width: min(760px, calc(100vw - 24px));
+      max-height: min(82vh, 760px);
+      overflow: auto;
+      padding: 24px;
+      border: 1px solid #d6c68b88;
+      border-radius: 16px;
+      background: #162219;
+      box-shadow: 0 24px 80px #000a;
+    }
+
+    .overlay-card h2 { margin: 0 0 10px; color: #f4dda0; font-size: 22px; letter-spacing: .05em; }
+    .overlay-card h3 { margin: 16px 0 6px; color: #e8cf84; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; }
+    .overlay-card p { color: #dce0d4; line-height: 1.55; }
+    .overlay-close {
+      float: right;
+      padding: 4px 10px;
+      border: 1px solid #d6c68b77;
+      border-radius: 7px;
+      background: transparent;
+      color: #e8cf84;
+      font: inherit;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .journal-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+      gap: 14px;
+      margin-top: 8px;
+    }
+
+    .journal-box {
+      padding: 12px 14px;
+      border: 1px solid #d6c68b33;
+      border-radius: 10px;
+      background: #101a13;
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+
+    .journal-box strong { color: #f0d98d; }
+    .journal-box ul { margin: 4px 0 0; padding-left: 18px; }
+    .journal-box li { margin: 3px 0; color: #dce0d4; }
+    .journal-box .muted { color: #9fb1a3; }
+    .journal-box .done { color: #8fc79a; }
+
+    .choice-options {
+      display: grid;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .choice-option,
+    .travel-button,
+    .path-button {
+      width: 100%;
+      padding: 13px 16px;
+      border: 1px solid #d6c68b66;
+      border-radius: 10px;
+      background: #213126;
+      color: #f4f0dc;
+      font: inherit;
+      font-size: 13.5px;
+      line-height: 1.4;
+      text-align: left;
+      cursor: pointer;
+      transition: background .15s, border-color .15s;
+    }
+
+    .choice-option:hover,
+    .travel-button:hover,
+    .path-button:hover {
+      border-color: #f0d98d;
+      background: #2c3f2f;
+    }
+
+    .choice-option small { display: block; margin-top: 3px; color: #a9bcaa; font-size: 11px; }
+
+    .travel-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .travel-button.discovered { border-color: #8fc79a88; }
+    .travel-button.unknown { color: #8a9a8d; background: #141d17; cursor: not-allowed; border-style: dashed; }
+    .travel-button.current { outline: 2px solid #f0d98d; }
+
+    .path-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .path-button strong { display: block; color: #f0d98d; margin-bottom: 4px; }
+    .path-button span { color: #b9cbbd; font-size: 12px; line-height: 1.45; }
+
+    .start-card { text-align: center; }
+    .start-card p { max-width: 540px; margin: 8px auto; }
+
+    #mini-hud {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      z-index: 15;
+      display: none;
+      gap: 6px;
+      min-width: 250px;
+      padding: 10px 16px;
+      border: 1px solid #e8cf8488;
+      border-radius: 12px;
+      background: #15221ae8;
+      text-align: center;
+      transform: translateX(-50%);
+      box-shadow: 0 8px 26px #0007;
+    }
+
+    #mini-hud.visible { display: grid; }
+    #mini-title { color: #f0d98d; font-size: 12px; letter-spacing: .05em; text-transform: uppercase; }
+    #mini-detail { color: #e4e6d6; font-size: 12px; }
+
+    #status-effect {
+      margin-top: 7px;
+      color: #a9d8e6;
+      font-size: 10.5px;
+    }
+
     @media (max-width: 520px) {
       #hud { padding: 14px; }
       .panel { padding: 13px 15px; }
       #minimap { top: 180px; right: 14px; width: 180px; padding: 9px; }
       #map-legend { font-size: 9px; }
       #help { border-radius: 12px; line-height: 1.6; }
+      .overlay-card { padding: 16px; }
+      .toast { font-size: 11.5px; }
     }
 
     @media (max-width: 700px) and (max-height: 520px) {
@@ -194,8 +442,20 @@
   <div id="hud">
     <section class="panel" aria-live="polite">
       <h1>Woudspoor</h1>
+      <div id="rank-row">
+        <span id="rank-badge">Leerling</span>
+        <span id="point-label">0 / 80 punten</span>
+      </div>
+      <div id="promotion-track"><div id="promotion-fill"></div></div>
+      <div id="stats-row">
+        <span id="social-label">Sociaal 0</span>
+        <span id="season-label">Groenblad · Dag 1</span>
+        <span id="lives-label" hidden>Levens 9</span>
+      </div>
+      <div id="status-effect"></div>
       <p id="objective">Zoek maanbloemen voor de zieke bosdieren.</p>
       <div id="counter">Maanbloemen: 0 / 5</div>
+      <div id="quest-tracker"></div>
       <div id="world-time" aria-live="off">Dag · 12:00</div>
       <div id="combat-hud" class="combat-hud" hidden>
         <div class="health-row">
@@ -204,25 +464,68 @@
           <span id="player-health-label">100</span>
         </div>
         <div class="health-row">
-          <span>Tigerclaw</span>
+          <span id="rival-name">Tigerclaw</span>
           <div class="health-track"><div id="rival-health-fill" class="health-fill"></div></div>
           <span id="rival-health-label">100</span>
         </div>
       </div>
     </section>
-    <div id="help">WASD of pijltjes: lopen · Shift: rennen · rechtermuisknop slepen: camera draaien · Spatie: actie bij de Bron</div>
+    <div id="help">WASD: lopen · Shift: rennen · F: vechten/jagen · E: helpen · G: weigeren · Spatie: actie · Q: dagboek · T: reizen · R: vluchten</div>
   </div>
   <aside id="minimap" aria-label="Kaart van het bos">
     <h2>Kaart</h2>
     <canvas id="map-canvas" width="240" height="240" aria-hidden="true"></canvas>
-    <div id="map-legend"><span>▲ Jij</span><span>✦ Bloem</span><span>● Bron</span><span id="map-rival-key" hidden>◆ Rivaal</span></div>
+    <div id="map-legend"><span>▲ Jij</span><span>✦ Quest</span><span>● Kamp</span><span id="map-rival-key" hidden>◆ Rivaal</span></div>
   </aside>
+  <div id="toasts"></div>
   <div id="prompt"></div>
+  <div id="mini-hud">
+    <div id="mini-title"></div>
+    <div id="mini-detail"></div>
+  </div>
   <div id="message">
     <div class="message-card">
       <h2 id="ending-title">De bron is weer helder</h2>
       <p id="ending-text"></p>
       <button id="restart">Opnieuw spelen</button>
+    </div>
+  </div>
+  <div id="journal" class="overlay">
+    <div class="overlay-card">
+      <button class="overlay-close" data-close="journal">Sluiten (Q)</button>
+      <h2>Dagboek</h2>
+      <div id="journal-content"></div>
+    </div>
+  </div>
+  <div id="choice" class="overlay">
+    <div class="overlay-card">
+      <h2 id="choice-title"></h2>
+      <p id="choice-text"></p>
+      <div id="choice-options" class="choice-options"></div>
+    </div>
+  </div>
+  <div id="travel" class="overlay">
+    <div class="overlay-card">
+      <button class="overlay-close" data-close="travel">Sluiten (T)</button>
+      <h2>Reizen</h2>
+      <p>Kies een plek die je al hebt ontdekt.</p>
+      <div id="travel-options" class="travel-grid"></div>
+    </div>
+  </div>
+  <div id="start" class="overlay visible">
+    <div class="overlay-card start-card">
+      <h2>Woudspoor — De Vergeten Bron</h2>
+      <p>Je bent een jonge kat in het woud. Kies je pad: word krijger en groei van leerling tot leider, of volg de weg van de genezer.</p>
+      <div class="path-grid">
+        <button class="path-button" data-path="warrior">
+          <strong>Krijgerspad</strong>
+          <span>Leerling → Krijger → Aanvoerder → Leider. Je leert vechten, jagen en patrouilles leiden.</span>
+        </button>
+        <button class="path-button" data-path="medicine">
+          <strong>Genezerspad</strong>
+          <span>Genezersleerling → Genezer. Je verzamelt kruiden, helpt zieke katten en leert de oude lore.</span>
+        </button>
+      </div>
     </div>
   </div>
 
@@ -236,9 +539,9 @@
     const duskSkyColor = new THREE.Color(0xc87858);
     const currentSkyColor = new THREE.Color();
     scene.background = daySkyColor.clone();
-    scene.fog = new THREE.Fog(daySkyColor, 38, 92);
+    scene.fog = new THREE.Fog(daySkyColor, 38, 105);
 
-    const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 220);
+    const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 280);
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setPixelRatio(Math.min(devicePixelRatio * 2, 3));
     renderer.setSize(innerWidth, innerHeight);
@@ -262,20 +565,20 @@
     sunlight.position.set(-25, 45, 18);
     sunlight.castShadow = true;
     sunlight.shadow.mapSize.set(4096, 4096);
-    sunlight.shadow.camera.left = -95;
-    sunlight.shadow.camera.right = 95;
-    sunlight.shadow.camera.top = 95;
-    sunlight.shadow.camera.bottom = -95;
+    sunlight.shadow.camera.left = -150;
+    sunlight.shadow.camera.right = 150;
+    sunlight.shadow.camera.top = 150;
+    sunlight.shadow.camera.bottom = -150;
     sunlight.shadow.camera.near = 1;
-    sunlight.shadow.camera.far = 200;
+    sunlight.shadow.camera.far = 260;
     sunlight.shadow.camera.updateProjectionMatrix();
     sunlight.shadow.bias = -0.00015;
     sunlight.shadow.normalBias = 0.035;
     scene.add(sunlight);
 
-    const worldSize = 180;
+    const worldSize = 240;
     const worldChunkSize = 36;
-    const chunkRenderDistance = 63;
+    const chunkRenderDistance = 70;
     function getChunkCoordinates(x, z) {
       return {
         column: Math.floor((x + worldSize / 2) / worldChunkSize),
@@ -321,6 +624,28 @@
       transparent: true,
       opacity: 0.9
     });
+
+    // Alle gebieden van de kaart. De speler ontdekt ze door ernaartoe te lopen.
+    const worldRegions = [
+      { id: "thunder", name: "ThunderClan", x: -22, z: 16, radius: 19, color: "#7fae6d", discovered: true },
+      { id: "storm", name: "StormClan", x: -58, z: -48, radius: 22, color: "#7e9388", discovered: true },
+      { id: "fourtrees", name: "Fourtrees", x: 12, z: 6, radius: 14, color: "#a9b56d", discovered: true },
+      { id: "river", name: "RiverClan", x: 66, z: -52, radius: 19, color: "#6fb7bd" },
+      { id: "wind", name: "WindClan", x: -82, z: -12, radius: 18, color: "#b3b77c" },
+      { id: "shadow", name: "ShadowClan", x: 64, z: 24, radius: 18, color: "#5e6b4e" },
+      { id: "moonpool", name: "Moonpool", x: 6, z: -88, radius: 15, color: "#8dbfe8" },
+      { id: "ruins", name: "Oude Ruïnes", x: 14, z: 64, radius: 17, color: "#a99f86" },
+      { id: "twoleg", name: "Twolegplace", x: 64, z: 86, radius: 18, color: "#8f8d84" },
+      { id: "road", name: "Monster Road", x: 14, z: 106, radius: 13, color: "#5c5d5c" },
+      { id: "darkforest", name: "Dark Forest", x: 94, z: 44, radius: 15, color: "#5b2b32" },
+      { id: "badger", name: "Dassenburcht", x: -86, z: 62, radius: 13, color: "#8a7958" },
+      { id: "fox", name: "Vossenvallei", x: 88, z: -10, radius: 13, color: "#a56d4d" },
+      { id: "starclan", name: "StarClan", x: 6, z: -112, radius: 18, color: "#cfe8ff", dream: true, discovered: false },
+      { id: "tunnels", name: "Oude Tunnels", x: -100, z: 96, radius: 18, color: "#3f4c3a", hidden: true }
+    ];
+    const regionById = Object.fromEntries(worldRegions.map((region) => [region.id, region]));
+    const regionClearances = worldRegions;
+
     const inStormCamp = (x, z, padding = 0) =>
       Math.hypot(x - stormCenter.x, z - stormCenter.z) < stormCampClearance + padding;
     const inStormTraining = (x, z, padding = 0) =>
@@ -346,6 +671,33 @@
         const valley = Math.min((stormValleyRadius - valleyDistance) / 18, 1);
         const smoothValley = valley * valley * (3 - 2 * valley);
         base -= stormValleyDepth * smoothValley;
+      }
+
+      // WindClan: open, golvende heuvels.
+      const windDistance = Math.hypot(x - regionById.wind.x, z - regionById.wind.z);
+      if (windDistance < 26) {
+        const t = 1 - windDistance / 26;
+        const smooth = t * t * (3 - 2 * t);
+        base += (0.6 + Math.sin(x * 0.09) * 0.45 + Math.cos(z * 0.07) * 0.4) * smooth;
+      }
+      // ShadowClan: drassige laagte.
+      const shadowDistance = Math.hypot(x - regionById.shadow.x, z - regionById.shadow.z);
+      if (shadowDistance < 24) {
+        const t = 1 - shadowDistance / 24;
+        const smooth = t * t * (3 - 2 * t);
+        base -= 1.15 * smooth;
+      }
+      // Dassenburcht: een grote aarden bult.
+      const badgerDistance = Math.hypot(x - regionById.badger.x, z - regionById.badger.z);
+      if (badgerDistance < 17) {
+        const t = 1 - badgerDistance / 17;
+        base += 2.2 * t * t * (3 - 2 * t);
+      }
+      // Vossenvallei: rotsachtige ribbels.
+      const foxDistance = Math.hypot(x - regionById.fox.x, z - regionById.fox.z);
+      if (foxDistance < 17) {
+        const t = 1 - foxDistance / 17;
+        base += (0.35 + Math.sin(x * 0.2) * 0.25) * t * t * (3 - 2 * t);
       }
 
       const distanceToCamp = Math.hypot(x - campCenter.x, z - campCenter.z);
@@ -505,11 +857,16 @@
     function addWorldCollider(x, z, radius) {
       if (radius > 0) worldColliders.push({ x, z, radius });
     }
-    for (let i = 0; i < 210; i++) {
-      const x = (random() - 0.5) * 160;
-      const z = (random() - 0.5) * 160;
+    for (let i = 0; i < 420; i++) {
+      const x = (random() - 0.5) * 232;
+      const z = (random() - 0.5) * 232;
+      const inRegion = regionClearances.some((region) =>
+        Math.hypot(x - region.x, z - region.z) < region.radius + 3
+      );
+      const onMonsterRoad = Math.abs(z - regionById.road.z) < 10;
       if (Math.hypot(x, z) < 10 || Math.hypot(x - 34, z - 22) < 8 || inCamp(x, z, 2)
-        || inStormCamp(x, z, 3) || inStormTraining(x, z, 3)) continue;
+        || inStormCamp(x, z, 3) || inStormTraining(x, z, 3)
+        || inRegion || onMonsterRoad) continue;
       forestMarkers.push({ x, z });
       treeInstances.push({
         x,
@@ -1529,6 +1886,779 @@
     }
     addStormClanCamp();
 
+    // ---------- Alle andere gebieden, questpunten en verzamelobjecten ----------
+    const landMarkers = [];
+    const friendlyNpcs = [];
+    const featherPickups = [];
+    const relicPickups = [];
+    const rareHerbs = [];
+    const preyAnimals = [];
+    const enemies = [];
+    const hiddenDens = [];
+    const movingCars = [];
+    const mistPuffs = [];
+
+    function addRegionLandmarks() {
+      const stoneMat = new THREE.MeshStandardMaterial({ color: 0x9a9c94, roughness: 1, flatShading: true });
+      const darkStoneMat = new THREE.MeshStandardMaterial({ color: 0x4b4e4c, roughness: 1, flatShading: true });
+      const paleStoneMat = new THREE.MeshStandardMaterial({ color: 0xc4c4b8, roughness: 1, flatShading: true });
+      const woodMat = new THREE.MeshStandardMaterial({ color: 0x5b452f, roughness: 1 });
+      const darkWoodMat = new THREE.MeshStandardMaterial({ color: 0x30251c, roughness: 1 });
+      const deadWoodMat = new THREE.MeshStandardMaterial({ color: 0x3f3a33, roughness: 1 });
+      const waterMat = new THREE.MeshStandardMaterial({
+        color: 0x63b4c4, roughness: 0.18, metalness: 0.1, transparent: true, opacity: 0.72
+      });
+      const marshWaterMat = new THREE.MeshStandardMaterial({
+        color: 0x53695a, roughness: 0.35, transparent: true, opacity: 0.6
+      });
+      let landmarkSeed = 9217;
+      const landmarkRandom = () => {
+        landmarkSeed = (landmarkSeed * 1664525 + 1013904223) >>> 0;
+        return landmarkSeed / 4294967296;
+      };
+
+      const addPatch = (x, z, radius, color, opacity = 1) => {
+        const mesh = new THREE.Mesh(
+          new THREE.CircleGeometry(radius, 40),
+          new THREE.MeshStandardMaterial({
+            color, roughness: 1, transparent: opacity < 1, opacity, depthWrite: opacity >= 1
+          })
+        );
+        mesh.rotation.x = -Math.PI / 2;
+        mesh.position.set(x, groundHeight(x, z) + 0.05, z);
+        mesh.receiveShadow = true;
+        scene.add(mesh);
+        return mesh;
+      };
+
+      const addStone = (x, z, radius, height, material = stoneMat) => {
+        const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(1, 0), material);
+        rock.position.set(x, groundHeight(x, z) + height * 0.5, z);
+        rock.scale.set(radius, height, radius * 0.85);
+        rock.rotation.set(landmarkRandom() * 0.4, landmarkRandom() * Math.PI, landmarkRandom() * 0.3);
+        rock.castShadow = true;
+        rock.receiveShadow = true;
+        scene.add(rock);
+        addWorldCollider(x, z, Math.max(radius * 0.8, 0.35));
+        return rock;
+      };
+
+      const addMarker = (id, x, z, color, label, kind = "quest") => {
+        const group = new THREE.Group();
+        group.position.set(x, groundHeight(x, z) + 2.3, z);
+        const material = new THREE.MeshStandardMaterial({
+          color, emissive: color, emissiveIntensity: 1.1, roughness: 0.35
+        });
+        const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.34), material);
+        group.add(gem);
+        const beam = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.04, 0.16, 2.5, 6),
+          new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.3, depthWrite: false })
+        );
+        beam.position.y = -1.25;
+        group.add(beam);
+        scene.add(group);
+        const marker = { id, x, z, mesh: group, color, label, kind, active: true };
+        landMarkers.push(marker);
+        return marker;
+      };
+
+      const addFeather = (x, z, label) => {
+        const group = new THREE.Group();
+        group.position.set(x, groundHeight(x, z) + 1.15, z);
+        const featherMat = new THREE.MeshStandardMaterial({
+          color: 0xdff1ff, emissive: 0x8ccfff, emissiveIntensity: 0.85, roughness: 0.5
+        });
+        for (let i = 0; i < 3; i++) {
+          const feather = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.72 - i * 0.16, 5), featherMat);
+          feather.position.set((i - 1) * 0.12, i * 0.05, 0);
+          feather.rotation.z = (i - 1) * 0.35;
+          feather.rotation.x = 0.4;
+          group.add(feather);
+        }
+        const glow = new THREE.PointLight(0x9ed6ff, 0.65, 5, 2);
+        group.add(glow);
+        scene.add(group);
+        featherPickups.push({ id: "feather" + featherPickups.length, mesh: group, x, z, label, collected: false });
+      };
+
+      const addRelic = (x, z, label) => {
+        const group = new THREE.Group();
+        group.position.set(x, groundHeight(x, z) + 0.9, z);
+        const relicMat = new THREE.MeshStandardMaterial({
+          color: 0xf1d47d, emissive: 0xb77b1f, emissiveIntensity: 0.85, roughness: 0.3, metalness: 0.25
+        });
+        const core = new THREE.Mesh(new THREE.ConeGeometry(0.3, 1.1, 5), relicMat);
+        core.rotation.z = 0.25;
+        group.add(core);
+        for (let i = 0; i < 4; i++) {
+          const shard = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.55, 4), relicMat);
+          shard.position.set(Math.sin(i * 1.7) * 0.42, 0.05 + (i % 2) * 0.12, Math.cos(i * 1.7) * 0.42);
+          shard.rotation.set(Math.sin(i) * 0.5, i, Math.cos(i) * 0.5);
+          group.add(shard);
+        }
+        const glow = new THREE.PointLight(0xffd27a, 0.55, 6, 2);
+        group.add(glow);
+        scene.add(group);
+        relicPickups.push({ id: "relic" + relicPickups.length, mesh: group, x, z, label, collected: false });
+      };
+
+      const addRareHerb = (x, z, label) => {
+        const group = new THREE.Group();
+        group.position.set(x, groundHeight(x, z), z);
+        const stemMat = new THREE.MeshStandardMaterial({ color: 0x3f6b58, roughness: 1 });
+        const bloomMat = new THREE.MeshStandardMaterial({
+          color: 0xa5f0d4, emissive: 0x3fae88, emissiveIntensity: 0.7, roughness: 0.4
+        });
+        for (let i = 0; i < 4; i++) {
+          const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.85, 5), stemMat);
+          stem.position.set((i - 1.5) * 0.14, 0.42, (i % 2) * 0.12);
+          stem.rotation.z = (i - 1.5) * 0.18;
+          group.add(stem);
+          const bloom = new THREE.Mesh(new THREE.SphereGeometry(0.16, 9, 7), bloomMat);
+          bloom.position.set((i - 1.5) * 0.2, 0.86 + (i % 2) * 0.1, (i % 2) * 0.12);
+          group.add(bloom);
+        }
+        const glow = new THREE.PointLight(0x8be8c5, 0.45, 4, 2);
+        group.add(glow);
+        scene.add(group);
+        rareHerbs.push({ id: "herb" + rareHerbs.length, mesh: group, x, z, label, collected: false });
+      };
+
+      const makeRabbit = () => {
+        const group = new THREE.Group();
+        const furMat = new THREE.MeshStandardMaterial({ color: 0xb9a78c, roughness: 1 });
+        const darkFur = new THREE.MeshStandardMaterial({ color: 0x8e7c66, roughness: 1 });
+        const body = new THREE.Mesh(new THREE.SphereGeometry(0.34, 9, 7), furMat);
+        body.position.y = 0.34;
+        body.scale.set(1.2, 0.85, 0.85);
+        group.add(body);
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.2, 8, 7), furMat);
+        head.position.set(0, 0.55, 0.3);
+        group.add(head);
+        for (const side of [-1, 1]) {
+          const ear = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.38, 5), darkFur);
+          ear.position.set(side * 0.1, 0.82, 0.28);
+          ear.rotation.z = side * -0.16;
+          group.add(ear);
+        }
+        const tail = new THREE.Mesh(new THREE.SphereGeometry(0.11, 7, 6), new THREE.MeshStandardMaterial({ color: 0xece1cf, roughness: 1 }));
+        tail.position.set(0, 0.36, -0.4);
+        group.add(tail);
+        return group;
+      };
+
+      const addPrey = (x, z) => {
+        const mesh = makeRabbit();
+        mesh.position.set(x, groundHeight(x, z), z);
+        scene.add(mesh);
+        preyAnimals.push({
+          mesh, homeX: x, homeZ: z, phase: landmarkRandom() * Math.PI * 2,
+          caught: false, respawnAt: 0, minigame: false
+        });
+      };
+
+      const makeBeast = (kind) => {
+        const group = new THREE.Group();
+        const fur = new THREE.MeshStandardMaterial({
+          color: kind === "badger" ? 0x6d6a63
+            : kind === "fox" ? 0xb3592b
+              : kind === "dog" ? 0x70513a
+                : kind === "shadow" ? 0x1e2228 : 0xbcd9e2,
+          roughness: 1
+        });
+        const pale = new THREE.MeshStandardMaterial({
+          color: kind === "shadow" ? 0x5a2328 : kind === "spirit" ? 0xecf8ff : 0xe7e0cf,
+          roughness: 0.9
+        });
+        const body = new THREE.Mesh(new THREE.SphereGeometry(0.75, 10, 8), fur);
+        body.scale.set(1.35, 0.8, 0.9);
+        body.position.y = 0.85;
+        group.add(body);
+        const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.44, 0.7, 7), fur);
+        neck.position.set(0, 1.28, 0.42);
+        group.add(neck);
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.42, 9, 8), fur);
+        head.position.set(0, 1.66, 0.62);
+        head.scale.set(1, 0.9, 1.12);
+        group.add(head);
+        const snout = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.5, 6), pale);
+        snout.position.set(0, 1.56, 1.02);
+        snout.rotation.x = Math.PI / 2;
+        group.add(snout);
+        for (const side of [-1, 1]) {
+          const ear = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.4, 5), fur);
+          ear.position.set(side * 0.27, 1.93, 0.55);
+          ear.rotation.z = side * -0.2;
+          group.add(ear);
+          const eye = new THREE.Mesh(
+            new THREE.SphereGeometry(0.055, 6, 5),
+            new THREE.MeshStandardMaterial({
+              color: kind === "shadow" ? 0xff4f45 : 0x171513,
+              emissive: kind === "shadow" ? 0xb02018 : 0x000000,
+              emissiveIntensity: kind === "shadow" ? 1.2 : 0
+            })
+          );
+          eye.position.set(side * 0.2, 1.72, 1.0);
+          group.add(eye);
+          for (const front of [-1, 1]) {
+            const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 0.6, 5), fur);
+            leg.position.set(side * 0.42, 0.36, front * 0.45);
+            group.add(leg);
+          }
+        }
+        const tail = new THREE.Mesh(
+          kind === "fox" ? new THREE.ConeGeometry(0.3, 1.15, 7) : new THREE.ConeGeometry(0.16, 0.75, 6),
+          kind === "fox" ? pale : fur
+        );
+        tail.position.set(0, 0.95, -0.75);
+        tail.rotation.x = -1.05;
+        group.add(tail);
+        if (kind === "badger") {
+          for (const side of [-1, 1]) {
+            const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.55, 0.3), pale);
+            stripe.position.set(side * 0.18, 1.77, 0.82);
+            group.add(stripe);
+          }
+        }
+        if (kind === "spirit") {
+          const halo = new THREE.PointLight(0xbce9ff, 0.9, 8, 2);
+          halo.position.y = 2.1;
+          group.add(halo);
+        }
+        const marker = new THREE.Mesh(
+          new THREE.OctahedronGeometry(0.2),
+          new THREE.MeshStandardMaterial({ color: 0xed6556, emissive: 0xb0271d, emissiveIntensity: 1.1 })
+        );
+        marker.position.y = 2.55;
+        marker.name = "enemyMarker";
+        group.add(marker);
+        return group;
+      };
+
+      const addEnemy = (kind, name, x, z, options = {}) => {
+        const mesh = makeBeast(kind);
+        const scale = options.scale || 1;
+        mesh.scale.setScalar(scale);
+        mesh.position.set(x, groundHeight(x, z), z);
+        mesh.rotation.y = landmarkRandom() * Math.PI * 2;
+        if (options.dormant) mesh.visible = false;
+        scene.add(mesh);
+        enemies.push({
+          kind, name, mesh, homeX: x, homeZ: z, scale,
+          hp: options.hp || 100, maxHp: options.hp || 100,
+          damage: options.damage || 10, aggroRadius: options.aggroRadius || 12,
+          attackCooldown: 0, defeated: false, dormant: options.dormant || false,
+          boss: options.boss || false, questId: options.questId || null,
+          reward: options.reward || null
+        });
+      };
+
+      const addRegionCat = (name, x, z, colors, rotation, scale, role, helpText) => {
+        const npc = makeCat(colors[0], colors[1], colors[2]);
+        npc.position.set(x, groundHeight(x, z), z);
+        npc.rotation.y = rotation;
+        npc.scale.setScalar(scale);
+        scene.add(npc);
+        campNpcs.push({ mesh: npc, phase: landmarkRandom() * Math.PI * 2 });
+        addWorldCollider(x, z, 0.44 * scale);
+        friendlyNpcs.push({
+          name, mesh: npc, x, z, role, helpText,
+          helped: false, declined: false, refusedAt: -99
+        });
+        return npc;
+      };
+
+      const addHiddenDen = (id, x, z, cosmetic, label) => {
+        const group = new THREE.Group();
+        group.position.set(x, groundHeight(x, z), z);
+        const mouth = new THREE.Mesh(new THREE.SphereGeometry(1.1, 12, 10), darkStoneMat);
+        mouth.position.y = 0.8;
+        mouth.scale.set(1.05, 0.85, 0.4);
+        group.add(mouth);
+        for (const side of [-1, 1]) {
+          const archStone = new THREE.Mesh(new THREE.DodecahedronGeometry(1, 0), stoneMat);
+          archStone.position.set(side * 1.4, 0.85, 0.1);
+          archStone.scale.set(0.75, 1.0, 0.8);
+          group.add(archStone);
+          addWorldCollider(x + side * 1.4, z + 0.1, 0.7);
+        }
+        const glow = new THREE.PointLight(0x9fe8c9, 0.55, 5, 2);
+        glow.position.set(0, 1.0, 1.2);
+        group.add(glow);
+        scene.add(group);
+        const marker = addMarker("den-" + id, x, z, "#a9e8c6", label, "collect");
+        hiddenDens.push({ id, x, z, cosmetic, label, opened: false, marker });
+      };
+
+      // ---------- Fourtrees ----------
+      const four = regionById.fourtrees;
+      addPatch(four.x, four.z, 15, 0x9ba95f);
+      scene.add(addForestTrees([
+        { x: four.x - 8, z: four.z - 8, scale: 2.5, kind: "broadleaf" },
+        { x: four.x + 8, z: four.z - 8, scale: 2.5, kind: "broadleaf" },
+        { x: four.x - 8, z: four.z + 8, scale: 2.5, kind: "broadleaf" },
+        { x: four.x + 8, z: four.z + 8, scale: 2.5, kind: "broadleaf" }
+      ]));
+      addStone(four.x, four.z, 2.4, 0.55, paleStoneMat);
+      addWorldCollider(four.x, four.z, 2.1);
+      for (let i = 0; i < 8; i++) {
+        const angle = (i / 8) * Math.PI * 2;
+        addStone(four.x + Math.cos(angle) * 5.6, four.z + Math.sin(angle) * 5.6, 0.35, 0.55);
+      }
+      const board = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.4, 0.3), darkWoodMat);
+      board.position.set(four.x + 6, groundHeight(four.x + 6, four.z + 4) + 1.2, four.z + 4);
+      board.rotation.y = -0.5;
+      scene.add(board);
+      addMarker("activities", four.x + 6, four.z + 4, "#f0d98d", "Activiteitenbord", "activity");
+      addRelic(four.x - 3, four.z - 8, "Reliek van de Eerste Leider: de wortelsteen");
+      addFeather(four.x + 9, four.z - 2, "Herinnering aan de eerste Gathering");
+      for (const [px, pz] of [[four.x + 11, four.z + 2], [four.x - 7, four.z + 3], [four.x + 3, four.z + 11], [four.x - 2, four.z - 6], [four.x + 20, four.z - 8], [four.x - 18, four.z + 10]]) {
+        addPrey(px, pz);
+      }
+
+      // ---------- RiverClan ----------
+      const river = regionById.river;
+      addPatch(river.x, river.z, 20, 0x63b4c4, 0.72);
+      addPatch(river.x, river.z, 6.4, 0xb7a878, 1);
+      const island = new THREE.Mesh(new THREE.CylinderGeometry(6.4, 7.0, 0.5, 32), new THREE.MeshStandardMaterial({ color: 0x9a926e, roughness: 1 }));
+      island.position.set(river.x, groundHeight(river.x, river.z) + 0.25, river.z);
+      island.receiveShadow = true;
+      scene.add(island);
+      for (let i = 0; i < 7; i++) {
+        const plank = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.18, 2.1), woodMat);
+        plank.position.set(river.x + 6.8 + i * 1.5, groundHeight(river.x + 6.8 + i * 1.5, river.z) + 0.42, river.z);
+        plank.rotation.z = Math.sin(i) * 0.03;
+        scene.add(plank);
+      }
+      for (let i = 0; i < 16; i++) {
+        const angle = (i / 16) * Math.PI * 2;
+        const rx = river.x + Math.cos(angle) * (14 + (i % 3) * 1.6);
+        const rz = river.z + Math.sin(angle) * (14 + (i % 3) * 1.6);
+        const reed = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.08, 1.4 + (i % 3) * 0.3, 5), new THREE.MeshStandardMaterial({ color: 0x7c8750, roughness: 1 }));
+        reed.position.set(rx, groundHeight(rx, rz) + 0.7, rz);
+        reed.rotation.z = (landmarkRandom() - 0.5) * 0.3;
+        scene.add(reed);
+      }
+      for (const [hx, hz] of [[river.x - 2.2, river.z + 2.5], [river.x + 2.5, river.z - 2.8]]) {
+        const hut = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.5, 1.8, 8), new THREE.MeshStandardMaterial({ color: 0x8a7d58, roughness: 1 }));
+        hut.position.set(hx, groundHeight(river.x, river.z) + 1.15, hz);
+        scene.add(hut);
+        const roof = new THREE.Mesh(new THREE.ConeGeometry(1.9, 1.3, 8), new THREE.MeshStandardMaterial({ color: 0x6a7542, roughness: 1 }));
+        roof.position.set(hx, groundHeight(river.x, river.z) + 2.7, hz);
+        scene.add(roof);
+        addWorldCollider(hx, hz, 1.5);
+      }
+      addRegionCat("Rietpluim", river.x - 3.5, river.z - 4.5, [0x7f817f, 0xe4ddca, 0x83c6ce], 0.6, 1, "RiverClan-krijger", "Help met vissen uit het riet halen.");
+      addRegionCat("Waterstaart", river.x + 4, river.z + 3, [0x9a8a70, 0xe7dcc4, 0x72b8c8], -2.1, 0.95, "RiverClan-leerling", "Help de leerling met de visnetten.");
+      const riverCrossing = new THREE.Group();
+      scene.add(riverCrossing);
+      addRareHerb(river.x + 13, river.z + 6, "Watermunt");
+      addRelic(river.x, river.z, "Reliek van de Eerste Leider: de rivierparel");
+      addMarker("patrolB", river.x + 6, river.z + 8, "#e8cf84", "Sporen bij de rivier", "clue");
+      addMarker("riverCamp", river.x, river.z, "#6fb7bd", "RiverClan-kamp", "region");
+
+      // ---------- WindClan ----------
+      const wind = regionById.wind;
+      addPatch(wind.x, wind.z, 13, 0xa8ad77);
+      for (let i = 0; i < 9; i++) {
+        const angle = (i / 9) * Math.PI * 2;
+        const bx = wind.x + Math.cos(angle) * (7 + (i % 3) * 2.5);
+        const bz = wind.z + Math.sin(angle) * (7 + (i % 2) * 2.2);
+        const hole = new THREE.Mesh(new THREE.CircleGeometry(0.6, 12), new THREE.MeshStandardMaterial({ color: 0x4a4434, roughness: 1 }));
+        hole.rotation.x = -Math.PI / 2;
+        hole.position.set(bx, groundHeight(bx, bz) + 0.06, bz);
+        scene.add(hole);
+        const rim = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.12, 5, 10), new THREE.MeshStandardMaterial({ color: 0x8a7c57, roughness: 1 }));
+        rim.rotation.x = Math.PI / 2;
+        rim.position.set(bx, groundHeight(bx, bz) + 0.08, bz);
+        scene.add(rim);
+      }
+      addStone(wind.x, wind.z, 1.5, 2.2, paleStoneMat);
+      for (let i = 0; i < 7; i++) {
+        const angle = (i / 7) * Math.PI * 2;
+        addStone(wind.x + Math.cos(angle) * 5, wind.z + Math.sin(angle) * 5, 0.3, 0.4);
+      }
+      addRegionCat("Hazelwind", wind.x - 4, wind.z + 3, [0xb2a181, 0xece2ca, 0xb7c78d], 1.3, 1, "WindClan-krijger", "Help met konijnenjacht voor de clan.");
+      addRegionCat("Veldsprong", wind.x + 4.5, wind.z - 2.5, [0x8b806c, 0xe4dac2, 0xd0d38a], -1.8, 0.9, "WindClan-leerling", "Help de leerling sneller te rennen.");
+      addRareHerb(wind.x - 8, wind.z - 6, "Windbloem");
+      addMarker("windCamp", wind.x, wind.z, "#b3b77c", "WindClan-kamp", "region");
+      addMarker("borderGame", wind.x - 10, wind.z + 8, "#e8cf84", "Grensconflict", "activity");
+
+      // ---------- ShadowClan ----------
+      const shadow = regionById.shadow;
+      addPatch(shadow.x, shadow.z, 16, 0x4c5a42);
+      for (let i = 0; i < 6; i++) {
+        const angle = (i / 6) * Math.PI * 2;
+        const tx = shadow.x + Math.cos(angle) * (7 + (i % 2) * 4);
+        const tz = shadow.z + Math.sin(angle) * (7 + (i % 3) * 3);
+        const y = groundHeight(tx, tz);
+        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.42, 4.2, 6), deadWoodMat);
+        trunk.position.set(tx, y + 2.1, tz);
+        trunk.rotation.z = (landmarkRandom() - 0.5) * 0.5;
+        scene.add(trunk);
+        const branch = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.17, 2.2, 5), deadWoodMat);
+        branch.position.set(tx + 0.7, y + 3.3, tz);
+        branch.rotation.z = -0.9;
+        scene.add(branch);
+        addWorldCollider(tx, tz, 0.55);
+      }
+      for (let i = 0; i < 12; i++) {
+        const mx = shadow.x + (landmarkRandom() - 0.5) * 16;
+        const mz = shadow.z + (landmarkRandom() - 0.5) * 16;
+        const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.08, 0.45, 5), paleStoneMat);
+        stem.position.set(mx, groundHeight(mx, mz) + 0.22, mz);
+        scene.add(stem);
+        const cap = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.2, 7), new THREE.MeshStandardMaterial({ color: 0xb8413a, roughness: 0.8 }));
+        cap.position.set(mx, groundHeight(mx, mz) + 0.5, mz);
+        scene.add(cap);
+      }
+      for (let i = 0; i < 3; i++) {
+        const mist = new THREE.Mesh(
+          new THREE.CircleGeometry(6.5 + i * 1.5, 24),
+          new THREE.MeshBasicMaterial({ color: 0xd7ddd2, transparent: true, opacity: 0.16, depthWrite: false })
+        );
+        mist.rotation.x = -Math.PI / 2;
+        mist.position.set(shadow.x + (i - 1) * 3, groundHeight(shadow.x, shadow.z) + 0.7 + i * 0.18, shadow.z + (i - 1) * 2);
+        scene.add(mist);
+        mistPuffs.push({ mesh: mist, phase: i * 2.1 });
+      }
+      addRegionCat("Modderklauw", shadow.x - 3.5, shadow.z + 3, [0x5c584d, 0xcfc7b7, 0x9aa35d], 0.8, 1, "ShadowClan-krijger", "Help met het versterken van de moerasgrens.");
+      addRegionCat("Nachtveen", shadow.x + 4, shadow.z - 3, [0x474843, 0xbeb9ac, 0xbe8c62], -2.4, 0.94, "ShadowClan-leerling", "Help de leerling geheimen te bewaren.");
+      addRareHerb(shadow.x - 6, shadow.z - 6, "Moerasnachtbloem");
+      addMarker("patrolC", shadow.x - 8, shadow.z + 6, "#e8cf84", "Verborgen sporen in het moeras", "clue");
+      addMarker("shadowCamp", shadow.x, shadow.z, "#5e6b4e", "ShadowClan-kamp", "region");
+      addMarker("darkPortal", regionById.darkforest.x - 6, regionById.darkforest.z - 6, "#d95c58", "Dark Forest-portaal", "portal");
+
+      // ---------- Moonpool ----------
+      const moon = regionById.moonpool;
+      addPatch(moon.x, moon.z, 13, 0xc7c7b8);
+      const pool = new THREE.Mesh(new THREE.CircleGeometry(4.4, 36), new THREE.MeshStandardMaterial({
+        color: 0x8cc8ef, emissive: 0x2c6fa6, emissiveIntensity: 0.55, roughness: 0.15, metalness: 0.15,
+        transparent: true, opacity: 0.9
+      }));
+      pool.rotation.x = -Math.PI / 2;
+      pool.position.set(moon.x, groundHeight(moon.x, moon.z) + 0.12, moon.z);
+      scene.add(pool);
+      for (let i = 0; i < 9; i++) {
+        const angle = (i / 9) * Math.PI * 2;
+        addStone(moon.x + Math.cos(angle) * 6.9, moon.z + Math.sin(angle) * 6.9, 0.65, 2.4 + (i % 3) * 0.5);
+      }
+      for (let i = 0; i < 4; i++) {
+        const crystal = new THREE.Mesh(new THREE.ConeGeometry(0.35, 2.0 + i * 0.3, 5), stormCrystalMaterial);
+        crystal.position.set(moon.x - 4.5 + i * 3, groundHeight(moon.x, moon.z) + 1.2, moon.z + 4.2);
+        crystal.rotation.z = (i - 1.5) * 0.1;
+        scene.add(crystal);
+      }
+      addMarker("moonpool", moon.x, moon.z, "#8dbfe8", "Moonpool", "story");
+      addFeather(moon.x + 3, moon.z + 3, "Herinnering aan een vergeten leider");
+      addRareHerb(moon.x - 3, moon.z - 3, "Maanbloesem");
+      addRelic(moon.x + 5, moon.z - 4, "Reliek van de Eerste Leider: de maansteen");
+
+      // ---------- Oude Ruïnes ----------
+      const ruins = regionById.ruins;
+      addPatch(ruins.x, ruins.z, 15, 0xa59e85);
+      for (let i = 0; i < 8; i++) {
+        const angle = (i / 8) * Math.PI * 2;
+        const cx = ruins.x + Math.cos(angle) * 9;
+        const cz = ruins.z + Math.sin(angle) * 9;
+        const column = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.55, 3.2 + (i % 3), 8), paleStoneMat);
+        column.position.set(cx, groundHeight(cx, cz) + (3.2 + (i % 3)) / 2, cz);
+        column.rotation.z = (landmarkRandom() - 0.5) * 0.25;
+        column.castShadow = true;
+        scene.add(column);
+        addWorldCollider(cx, cz, 0.55);
+      }
+      for (const [sx, sz, rot] of [[ruins.x - 5, ruins.z + 5, 0.5], [ruins.x + 6, ruins.z - 4, -0.8]]) {
+        const pedestal = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.2, 1.4), stoneMat);
+        pedestal.position.set(sx, groundHeight(sx, sz) + 0.6, sz);
+        scene.add(pedestal);
+        const body = new THREE.Mesh(new THREE.BoxGeometry(1.0, 1.5, 0.7), paleStoneMat);
+        body.position.set(sx, groundHeight(sx, sz) + 1.9, sz);
+        body.rotation.y = rot;
+        scene.add(body);
+        const head = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.7, 0.6), paleStoneMat);
+        head.position.set(sx, groundHeight(sx, sz) + 2.9, sz);
+        head.rotation.y = rot;
+        scene.add(head);
+        scene.add(new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.7, 4), paleStoneMat).translateX(sx).translateY(groundHeight(sx, sz) + 3.5).translateZ(sz));
+        addWorldCollider(sx, sz, 0.8);
+      }
+      const altar = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.6, 2.6), stoneMat);
+      altar.position.set(ruins.x, groundHeight(ruins.x, ruins.z) + 0.3, ruins.z);
+      scene.add(altar);
+      const altarGlow = new THREE.PointLight(0x9fd6a8, 0.7, 7, 2);
+      altarGlow.position.set(ruins.x, groundHeight(ruins.x, ruins.z) + 1.2, ruins.z);
+      scene.add(altarGlow);
+      addRelic(ruins.x, ruins.z, "Reliek van de Eerste Leider: het gebroken zegel");
+      addFeather(ruins.x + 8, ruins.z + 5, "Herinnering aan de vergeten tempel");
+      for (const side of [-1, 1]) {
+        const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.7, 3.2, 0.7), darkStoneMat);
+        pillar.position.set(ruins.x + side * 1.7, groundHeight(ruins.x, ruins.z + 11) + 1.6, ruins.z + 11);
+        scene.add(pillar);
+        addWorldCollider(ruins.x + side * 1.7, ruins.z + 11, 0.55);
+      }
+      const lintel = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.5, 0.8), stoneMat);
+      lintel.position.set(ruins.x, groundHeight(ruins.x, ruins.z + 11) + 3.3, ruins.z + 11);
+      scene.add(lintel);
+      addMarker("tunnelEntrance", ruins.x, ruins.z + 11, "#8be8c5", "Ingang van de Oude Tunnels", "story");
+      addMarker("ruinsCamp", ruins.x, ruins.z, "#a99f86", "Oude Ruïnes", "region");
+
+      // ---------- Twolegplace ----------
+      const two = regionById.twoleg;
+      addPatch(two.x, two.z, 17, 0x8f8d82);
+      const houseData = [
+        [two.x - 6, two.z - 4, 8, 4.5, 7],
+        [two.x + 8, two.z + 2, 7, 4.0, 6],
+        [two.x - 5, two.z + 9, 9, 5.0, 6]
+      ];
+      for (const [hx, hz, hw, hh, hd] of houseData) {
+        const house = new THREE.Mesh(new THREE.BoxGeometry(hw, hh, hd), new THREE.MeshStandardMaterial({ color: 0x8a8171, roughness: 1 }));
+        house.position.set(hx, groundHeight(hx, hz) + hh / 2, hz);
+        house.castShadow = true;
+        house.receiveShadow = true;
+        scene.add(house);
+        const roof = new THREE.Mesh(new THREE.ConeGeometry(hw * 0.8, 2.1, 4), new THREE.MeshStandardMaterial({ color: 0x5c4b3c, roughness: 1 }));
+        roof.position.set(hx, groundHeight(hx, hz) + hh + 1.05, hz);
+        roof.rotation.y = Math.PI / 4;
+        scene.add(roof);
+        addWorldCollider(hx, hz, Math.max(hw, hd) * 0.52);
+        for (let w = 0; w < 2; w++) {
+          const windowMesh = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 1.5), new THREE.MeshStandardMaterial({ color: 0x2e3a3b, roughness: 0.8 }));
+          windowMesh.position.set(hx - hw / 2 - 0.01, groundHeight(hx, hz) + 2.2, hz - 1.8 + w * 2.6);
+          windowMesh.rotation.y = -Math.PI / 2;
+          scene.add(windowMesh);
+        }
+      }
+      for (let i = 0; i < 3; i++) {
+        const fenceZ = two.z + 6 + i * 1.2;
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.2, 0.14), darkWoodMat);
+        post.position.set(two.x + 4 + i * 2.2, groundHeight(two.x, fenceZ) + 0.6, fenceZ);
+        scene.add(post);
+      }
+      const car = new THREE.Mesh(new THREE.BoxGeometry(3.8, 1.1, 1.8), new THREE.MeshStandardMaterial({ color: 0x7a3d33, roughness: 0.7, metalness: 0.2 }));
+      car.position.set(two.x + 11, groundHeight(two.x + 11, two.z - 8) + 0.7, two.z - 8);
+      car.rotation.y = 0.4;
+      scene.add(car);
+      addWorldCollider(two.x + 11, two.z - 8, 2.0);
+      addRegionCat("Schim", two.x + 5, two.z + 5, [0x5b5952, 0xb8b2a4, 0x9c7d55], -1.2, 1.04, "Verbannen kat", "Help de verbannen kat met een oude schuilplek.");
+      addMarker("exiled", two.x + 5, two.z + 5, "#d8b98c", "Schim de Verbannene", "companion");
+      addMarker("twolegCamp", two.x, two.z, "#8f8d84", "Twolegplace", "region");
+      addEnemy("dog", "Waakhond", two.x - 12, two.z + 12, {
+        hp: 130, damage: 13, scale: 1.3, boss: true, aggroRadius: 14, questId: "dogBoss",
+        reward: { promotion: 45, relic: "Hondenpenning", reputation: { ThunderClan: 3 } }
+      });
+      addRelic(two.x - 8, two.z - 10, "Reliek van de Eerste Leider: het mensenhaakje");
+      addFeather(two.x + 9, two.z - 9, "Herinnering aan een kat zonder clan");
+
+      // ---------- Monster Road ----------
+      const road = regionById.road;
+      const roadMesh = new THREE.Mesh(new THREE.PlaneGeometry(92, 10), new THREE.MeshStandardMaterial({ color: 0x4d4e4d, roughness: 0.92 }));
+      roadMesh.rotation.x = -Math.PI / 2;
+      roadMesh.position.set(road.x, groundHeight(road.x, road.z) + 0.08, road.z);
+      scene.add(roadMesh);
+      for (let i = 0; i < 18; i++) {
+        const dash = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.04, 0.3), new THREE.MeshStandardMaterial({ color: 0xd7d0b0, roughness: 0.9 }));
+        dash.position.set(road.x - 42 + i * 4.8, groundHeight(road.x, road.z) + 0.16, road.z);
+        scene.add(dash);
+      }
+      for (let i = 0; i < 2; i++) {
+        const carMesh = new THREE.Group();
+        const body = new THREE.Mesh(new THREE.BoxGeometry(3.6, 1.0, 1.8), new THREE.MeshStandardMaterial({ color: i ? 0x3f5668 : 0x8b3b2e, roughness: 0.6, metalness: 0.2 }));
+        body.position.y = 0.65;
+        carMesh.add(body);
+        const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.8, 1.6), new THREE.MeshStandardMaterial({ color: 0x8fa4ad, roughness: 0.3, metalness: 0.1 }));
+        cabin.position.set(-0.15, 1.45, 0);
+        carMesh.add(cabin);
+        carMesh.position.set(road.x - 30 + i * 55, groundHeight(road.x, road.z) + 0.1, road.z + (i ? 2.2 : -2.2));
+        scene.add(carMesh);
+        movingCars.push({ mesh: carMesh, speed: 8 + i * 4, minX: road.x - 46, maxX: road.x + 46 });
+      }
+      addMarker("roadGame", road.x, road.z - 7, "#e8cf84", "Monster Road-oversteek", "activity");
+      addMarker("roadCamp", road.x, road.z, "#5c5d5c", "Monster Road", "region");
+
+      // ---------- Dassenburcht ----------
+      const badger = regionById.badger;
+      addPatch(badger.x, badger.z, 12, 0x87745a);
+      const mound = new THREE.Mesh(new THREE.SphereGeometry(3.4, 14, 10), new THREE.MeshStandardMaterial({ color: 0x6f6049, roughness: 1 }));
+      mound.position.set(badger.x, groundHeight(badger.x, badger.z) + 0.8, badger.z);
+      mound.scale.set(1, 0.55, 1);
+      scene.add(mound);
+      const badgerMouth = new THREE.Mesh(new THREE.SphereGeometry(1.15, 12, 10), new THREE.MeshStandardMaterial({ color: 0x1e1a16, roughness: 1 }));
+      badgerMouth.position.set(badger.x, groundHeight(badger.x, badger.z) + 1.0, badger.z + 2.6);
+      badgerMouth.scale.set(1, 0.9, 0.35);
+      scene.add(badgerMouth);
+      for (let i = 0; i < 5; i++) {
+        const bone = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 0.8, 5), paleStoneMat);
+        bone.position.set(badger.x + (landmarkRandom() - 0.5) * 7, groundHeight(badger.x, badger.z) + 0.18, badger.z + (landmarkRandom() - 0.5) * 7);
+        bone.rotation.z = landmarkRandom() * Math.PI;
+        scene.add(bone);
+      }
+      addWorldCollider(badger.x, badger.z, 3.2);
+      addEnemy("badger", "Enorme das", badger.x + 4, badger.z + 3, {
+        hp: 140, damage: 12, scale: 1.5, boss: true, aggroRadius: 14, questId: "badgerBoss",
+        reward: { promotion: 60, relic: "Dasachtand", reputation: { ThunderClan: 6 } }
+      });
+      addMarker("badgerCamp", badger.x, badger.z, "#8a7958", "Dassenburcht", "boss");
+
+      // ---------- Vossenvallei ----------
+      const fox = regionById.fox;
+      addPatch(fox.x, fox.z, 12, 0xa56d4d);
+      for (let i = 0; i < 7; i++) {
+        const angle = (i / 7) * Math.PI * 2;
+        addStone(fox.x + Math.cos(angle) * (5 + (i % 3)), fox.z + Math.sin(angle) * (5 + (i % 2)), 0.8 + (i % 3) * 0.3, 1.4 + (i % 2) * 0.8, new THREE.MeshStandardMaterial({ color: 0x8c5b42, roughness: 1 }));
+      }
+      addEnemy("fox", "Grote vos", fox.x, fox.z, {
+        hp: 100, damage: 10, scale: 1.15, boss: true, aggroRadius: 13, questId: "foxBoss",
+        reward: { promotion: 50, relic: "Vossenklauw", reputation: { WindClan: 4 } }
+      });
+      addMarker("foxCamp", fox.x, fox.z, "#a56d4d", "Vossenvallei", "boss");
+
+      // ---------- Dark Forest ----------
+      const dark = regionById.darkforest;
+      addPatch(dark.x, dark.z, 15, 0x2c2022);
+      for (let i = 0; i < 7; i++) {
+        const angle = (i / 7) * Math.PI * 2;
+        const tx = dark.x + Math.cos(angle) * (6 + (i % 3) * 2);
+        const tz = dark.z + Math.sin(angle) * (6 + (i % 2) * 3);
+        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.5, 5.5, 6), new THREE.MeshStandardMaterial({ color: 0x1a1718, roughness: 1 }));
+        trunk.position.set(tx, groundHeight(tx, tz) + 2.75, tz);
+        trunk.rotation.z = (landmarkRandom() - 0.5) * 0.35;
+        scene.add(trunk);
+        addWorldCollider(tx, tz, 0.6);
+      }
+      for (let i = 0; i < 3; i++) {
+        const mist = new THREE.Mesh(
+          new THREE.CircleGeometry(5.5, 22),
+          new THREE.MeshBasicMaterial({ color: 0x6f2228, transparent: true, opacity: 0.15, depthWrite: false })
+        );
+        mist.rotation.x = -Math.PI / 2;
+        mist.position.set(dark.x + (i - 1) * 3, groundHeight(dark.x, dark.z) + 0.8, dark.z + (i - 1) * 2);
+        scene.add(mist);
+        mistPuffs.push({ mesh: mist, phase: 4 + i * 1.7 });
+      }
+      const portalFrame = new THREE.Mesh(new THREE.TorusGeometry(2.2, 0.28, 8, 18), new THREE.MeshStandardMaterial({ color: 0x82272b, emissive: 0x4a0f12, emissiveIntensity: 1.1, roughness: 0.7 }));
+      portalFrame.position.set(dark.x, groundHeight(dark.x, dark.z) + 2.4, dark.z);
+      scene.add(portalFrame);
+      const portalGlow = new THREE.PointLight(0xd6443d, 0.9, 12, 2);
+      portalGlow.position.set(dark.x, groundHeight(dark.x, dark.z) + 1.8, dark.z);
+      scene.add(portalGlow);
+      addWorldCollider(dark.x, dark.z, 0.8);
+      addEnemy("shadow", "Nachtmaan", dark.x + 2, dark.z - 3, {
+        hp: 180, damage: 15, scale: 1.25, boss: true, aggroRadius: 15, dormant: true,
+        questId: "darkStar", reward: { promotion: 120, relic: "Duistere ster", reputation: { ShadowClan: -10 } }
+      });
+      addMarker("darkCamp", dark.x, dark.z, "#5b2b32", "Dark Forest", "region");
+
+      // ---------- StarClan ----------
+      const star = regionById.starclan;
+      addPatch(star.x, star.z, 18, 0xbfd6df);
+      for (let i = 0; i < 7; i++) {
+        const angle = (i / 7) * Math.PI * 2;
+        const tx = star.x + Math.cos(angle) * (8 + (i % 3) * 2);
+        const tz = star.z + Math.sin(angle) * (8 + (i % 2) * 2);
+        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.4, 4.6, 7), new THREE.MeshStandardMaterial({ color: 0xc8dde8, roughness: 0.9 }));
+        trunk.position.set(tx, groundHeight(tx, tz) + 2.3, tz);
+        scene.add(trunk);
+        const crown = new THREE.Mesh(new THREE.IcosahedronGeometry(1.5, 1), new THREE.MeshStandardMaterial({ color: 0xd8ecff, emissive: 0x6ea8d4, emissiveIntensity: 0.35, roughness: 0.8 }));
+        crown.position.set(tx, groundHeight(tx, tz) + 4.7, tz);
+        scene.add(crown);
+        addWorldCollider(tx, tz, 0.5);
+      }
+      for (let i = 0; i < 52; i++) {
+        const angle = landmarkRandom() * Math.PI * 2;
+        const radius = 2 + landmarkRandom() * 16;
+        const sx = star.x + Math.cos(angle) * radius;
+        const sz = star.z + Math.sin(angle) * radius;
+        const orb = new THREE.Mesh(new THREE.SphereGeometry(0.06 + landmarkRandom() * 0.08, 5, 4), new THREE.MeshBasicMaterial({ color: 0xe8f6ff }));
+        orb.position.set(sx, groundHeight(sx, sz) + 0.4 + landmarkRandom() * 5.5, sz);
+        scene.add(orb);
+      }
+      for (let i = 0; i < 4; i++) {
+        const cx = star.x + (i - 1.5) * 3;
+        const column = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.7, 7, 8), new THREE.MeshStandardMaterial({ color: 0xe0eef4, roughness: 0.5, metalness: 0.1 }));
+        column.position.set(cx, groundHeight(cx, star.z - 3) + 3.5, star.z - 3);
+        scene.add(column);
+        addWorldCollider(cx, star.z - 3, 0.65);
+      }
+      const templeAltar = new THREE.Mesh(new THREE.BoxGeometry(3, 0.7, 3), new THREE.MeshStandardMaterial({ color: 0xe8f2f6, roughness: 0.4 }));
+      templeAltar.position.set(star.x, groundHeight(star.x, star.z + 2) + 0.35, star.z + 2);
+      scene.add(templeAltar);
+      const templeGlow = new THREE.PointLight(0xaee0ff, 1.2, 14, 2);
+      templeGlow.position.set(star.x, groundHeight(star.x, star.z + 2) + 2, star.z + 2);
+      scene.add(templeGlow);
+      addEnemy("spirit", "De Eerste Leider", star.x, star.z - 1, {
+        hp: 240, damage: 18, scale: 1.35, boss: true, aggroRadius: 16, dormant: true,
+        questId: "firstLeader", reward: { promotion: 150, relic: "Kroon van de Eerste Leider", reputation: { ThunderClan: 15, RiverClan: 10, WindClan: 10, ShadowClan: 5 } }
+      });
+      addMarker("starCamp", star.x, star.z, "#cfe8ff", "StarClan", "region");
+      addFeather(star.x + 6, star.z + 6, "Herinnering aan de Sterrenvelden");
+
+      // ---------- Verborgen holen ----------
+      addHiddenDen("scar", 92, 10, "Litteken van de Oude Eik", "Verborgen hol: het Littekenhol");
+      addHiddenDen("ear", -82, 80, "Oorvorm van de Nachtuil", "Verborgen hol: het Uilenhol");
+      addHiddenDen("coat", 44, -104, "Vachtpatroon van de Schaduw", "Verborgen hol: het Schaduwhol");
+
+      // ---------- Oude Tunnels (verborgen wereld) ----------
+      const tun = regionById.tunnels;
+      addPatch(tun.x, tun.z, 18, 0x333a2f);
+      for (let i = 0; i < 14; i++) {
+        const angle = (i / 14) * Math.PI * 2;
+        const wx = tun.x + Math.cos(angle) * 16;
+        const wz = tun.z + Math.sin(angle) * 16;
+        const wall = new THREE.Mesh(new THREE.BoxGeometry(4.2, 5.5, 2.4), new THREE.MeshStandardMaterial({ color: 0x424a3d, roughness: 1 }));
+        wall.position.set(wx, groundHeight(wx, wz) + 2.2, wz);
+        wall.rotation.y = -angle;
+        scene.add(wall);
+        addWorldCollider(wx, wz, 2.0);
+      }
+      for (let i = 0; i < 5; i++) {
+        const crystal = new THREE.Mesh(new THREE.ConeGeometry(0.4, 1.8 + (i % 3) * 0.6, 5), new THREE.MeshStandardMaterial({
+          color: 0x8adf9f, emissive: 0x2f8a52, emissiveIntensity: 0.9, roughness: 0.3
+        }));
+        crystal.position.set(tun.x + Math.sin(i * 1.9) * 8, groundHeight(tun.x, tun.z) + 1.1, tun.z + Math.cos(i * 1.4) * 8);
+        scene.add(crystal);
+      }
+      const runePositions = [[tun.x - 6, tun.z - 4], [tun.x + 5, tun.z + 2], [tun.x - 1, tun.z + 8]];
+      runePositions.forEach(([rx, rz], index) => {
+        const pedestal = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.1, 1.2), darkStoneMat);
+        pedestal.position.set(rx, groundHeight(rx, rz) + 0.55, rz);
+        scene.add(pedestal);
+        const rune = new THREE.Mesh(new THREE.BoxGeometry(0.5, 1.2, 0.15), new THREE.MeshStandardMaterial({
+          color: 0x2c5f43, emissive: 0x58d69a, emissiveIntensity: 0.8, roughness: 0.7
+        }));
+        rune.position.set(rx, groundHeight(rx, rz) + 1.6, rz);
+        rune.rotation.y = index * 0.7;
+        scene.add(rune);
+        addWorldCollider(rx, rz, 0.75);
+        addMarker("rune" + (index + 1), rx, rz, "#8be8a7", "Rune " + (index + 1), "story");
+      });
+      for (const side of [-1, 1]) {
+        const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.8, 4, 0.8), darkStoneMat);
+        pillar.position.set(tun.x + side * 1.8, groundHeight(tun.x, tun.z + 14) + 2, tun.z + 14);
+        scene.add(pillar);
+      }
+      const exitLintel = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.5, 0.8), darkStoneMat);
+      exitLintel.position.set(tun.x, groundHeight(tun.x, tun.z + 14) + 4.1, tun.z + 14);
+      scene.add(exitLintel);
+      addMarker("tunnelExit", tun.x, tun.z + 14, "#8be8c5", "Terug naar de Ruïnes", "portal");
+
+      // ---------- NPC's en questpunten van het hoofdverhaal ----------
+      addRegionCat("Vlokje", campCenter.x + 5, campCenter.z - 6, [0x9b8467, 0xe6dcc4, 0xc7a653], 2.1, 0.86, "Ambitieuze leerling", "Help Vlokje met haar jachttraining.");
+      addMarker("apprentice", campCenter.x + 5, campCenter.z - 6, "#d8b98c", "Vlokje de Leerling", "companion");
+      addRegionCat("Mosvel", stormCenter.x + 12.5, stormCenter.z + 8.5, [0x6b706b, 0xd8d6c8, 0x7fb58d], -1.2, 0.95, "Oude genezer", "Help Mosvel met zeldzame kruiden.");
+      addMarker("healer", stormCenter.x + 12.5, stormCenter.z + 8.5, "#a9e8c6", "Mosvel de Genezer", "companion");
+      addMarker("patrolA", campCenter.x - 20, campCenter.z - 12, "#e8cf84", "Sporen aan de ThunderClan-grens", "clue");
+      addMarker("patrolMeeting", regionById.fourtrees.x, regionById.fourtrees.z + 4, "#ed725e", "Tigerclaw bij Fourtrees", "rival");
+      for (const marker of landMarkers) {
+        if (["patrolA", "patrolB", "patrolC", "patrolMeeting"].includes(marker.id)) {
+          marker.active = false;
+          marker.mesh.visible = false;
+        }
+      }
+    }
+    addRegionLandmarks();
+
     setCatTextureAnisotropy(renderer.capabilities.getMaxAnisotropy());
     const player = makeCat();
     // Start net buiten het kamp, voor het zuidelijke paadje door de doornhaag.
@@ -1557,7 +2687,7 @@
 
     const rival = makeCat(0x4e5053, 0xb8a78d, 0xd5a842);
     rival.scale.setScalar(1.12);
-    rival.position.set(-58, groundHeight(-58, 58), 58);
+    rival.position.set(regionById.fourtrees.x, groundHeight(regionById.fourtrees.x, regionById.fourtrees.z + 7), regionById.fourtrees.z + 7);
     rival.visible = false;
     scene.add(rival);
     const rivalMarker = new THREE.Mesh(
@@ -1612,14 +2742,16 @@
         || Math.hypot(x - spring.position.x, z - spring.position.z) < 7
         || Math.hypot(x - campCenter.x, z - campCenter.z) < campPitRadius + 3
         || inStormCamp(x, z, 4) || inStormTraining(x, z, 2)
+        || regionClearances.some((region) => Math.hypot(x - region.x, z - region.z) < region.radius + 2)
+        || Math.abs(z - regionById.road.z) < 9
         || herbSpots.some(([herbX, herbZ]) => Math.hypot(x - herbX, z - herbZ) < 2.5);
 
-      const grassCapacity = 2800;
+      const grassCapacity = 4400;
       const grassGeometry = new THREE.ConeGeometry(0.055, 0.42, 4);
       const grassMaterial = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1 });
       for (let i = 0; i < grassCapacity; i++) {
-        const x = (detailRandom() - 0.5) * 172;
-        const z = (detailRandom() - 0.5) * 172;
+        const x = (detailRandom() - 0.5) * 232;
+        const z = (detailRandom() - 0.5) * 232;
         if (hasClearance(x, z)) continue;
         const scale = 0.55 + detailRandom() * 1.15;
         getChunk(x, z).grass.push({
@@ -1635,12 +2767,12 @@
         });
       }
 
-      const stoneCapacity = 170;
+      const stoneCapacity = 300;
       const stoneGeometry = new THREE.DodecahedronGeometry(0.34, 0);
       const stoneMaterial = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, flatShading: true });
       for (let i = 0; i < stoneCapacity; i++) {
-        const x = (detailRandom() - 0.5) * 168;
-        const z = (detailRandom() - 0.5) * 168;
+        const x = (detailRandom() - 0.5) * 232;
+        const z = (detailRandom() - 0.5) * 232;
         if (hasClearance(x, z)) continue;
         getChunk(x, z).stones.push({
           x,
@@ -1731,11 +2863,27 @@
     const keys = new Set();
     let collected = 0;
     let gameEnded = false;
+    let gameStarted = false;
     let questStage = "herbs";
+    let playerMaxHealth = 100;
     let playerHealth = 100;
     let rivalHealth = 100;
     let nextPlayerAttack = 0;
     let nextRivalAttack = 0;
+    let choiceOpen = false;
+    let overlayOpen = false;
+    let combat = null;
+    let activeMinigame = null;
+    let minigameTimer = 0;
+    let lastHudUpdate = 0;
+    let lastSeasonIndex = -1;
+    let nextRandomEventAt = 90;
+    let lastCombatPrompt = "";
+    let lastRegionCheck = 0;
+    let lastDamageAt = -99;
+    let lastCarHitAt = -99;
+    let lastSeasonDayAt = 0;
+
     const prompt = document.getElementById("prompt");
     const counter = document.getElementById("counter");
     const objective = document.getElementById("objective");
@@ -1744,12 +2892,696 @@
     const combatHud = document.getElementById("combat-hud");
     const mapCanvas = document.getElementById("map-canvas");
     const mapContext = mapCanvas.getContext("2d");
+    const toasts = document.getElementById("toasts");
+    const miniHud = document.getElementById("mini-hud");
+    const miniTitle = document.getElementById("mini-title");
+    const miniDetail = document.getElementById("mini-detail");
+    const rankBadge = document.getElementById("rank-badge");
+    const pointLabel = document.getElementById("point-label");
+    const promotionFill = document.getElementById("promotion-fill");
+    const socialLabel = document.getElementById("social-label");
+    const seasonLabel = document.getElementById("season-label");
+    const livesLabel = document.getElementById("lives-label");
+    const statusEffect = document.getElementById("status-effect");
+    const questTracker = document.getElementById("quest-tracker");
+    const journalOverlay = document.getElementById("journal");
+    const journalContent = document.getElementById("journal-content");
+    const choiceOverlay = document.getElementById("choice");
+    const choiceTitle = document.getElementById("choice-title");
+    const choiceText = document.getElementById("choice-text");
+    const choiceOptions = document.getElementById("choice-options");
+    const travelOverlay = document.getElementById("travel");
+    const travelOptions = document.getElementById("travel-options");
+    const startOverlay = document.getElementById("start");
+
+    const seasonNames = ["Nieuwblad", "Groenblad", "Bladval", "Bladkoud"];
+    const rankLadders = {
+      warrior: [
+        { id: "student", name: "Leerling", goal: 80 },
+        { id: "warrior", name: "Krijger", goal: 220 },
+        { id: "commander", name: "Aanvoerder", goal: 420 },
+        { id: "leader", name: "Leider", goal: null }
+      ],
+      medicine: [
+        { id: "medicineStudent", name: "Genezersleerling", goal: 90 },
+        { id: "doctor", name: "Genezer", goal: null }
+      ]
+    };
+
+    const profile = {
+      path: "warrior",
+      rank: "student",
+      promotion: 0,
+      social: 0,
+      reputation: {
+        ThunderClan: 70, RiverClan: 20, WindClan: 10, ShadowClan: -40, StormClan: 30
+      },
+      skills: { combat: 0, hunting: 0, leadership: 0, healing: 0 },
+      relationships: { Vlokje: 0, Schim: 0, Mosvel: 0 },
+      achievements: new Set(),
+      cosmetics: [],
+      feathers: 0,
+      relics: 0,
+      trophies: [],
+      seasonIndex: 1,
+      day: 1,
+      startedAt: 0,
+      lives: 0,
+      flags: {},
+      story: {
+        clues: 0, runeOrder: [], runesLit: [], prophecy: null,
+        preyForVlokje: 0, exileVisits: { twoleg: false, road: false },
+        leaderRelics: 0, rareHerbs: 0, roadCrossings: 0,
+        darkStarChoice: null, starTrialDone: false
+      }
+    };
+
+    const questDefs = {
+      moonflowers: {
+        title: "De Zieke Bosdieren", type: "Hoofdverhaal",
+        steps: ["Verzamel 5 maanbloemen in het woud", "Breng ze naar de Vergeten Bron"],
+        rewards: { promotion: 30, social: 5 }
+      },
+      patrol: {
+        title: "De Verdwenen Patrouille", type: "Hoofdverhaal",
+        steps: ["Onderzoek 3 sporen in de territoria", "Versla Tigerclaw bij Fourtrees", "Maak je keuze"],
+        rewards: { promotion: 70, social: 10 }
+      },
+      tunnels: {
+        title: "Het Geheim van de Oude Tunnels", type: "Hoofdverhaal",
+        steps: ["Betreed de Oude Tunnels onder de ruïnes", "Ontsteek de drie runen in de juiste volgorde"],
+        rewards: { promotion: 60, skill: { hunting: 2 } }
+      },
+      prophecy: {
+        title: "De Sterrenprofetie", type: "Hoofdverhaal",
+        steps: ["Bezoek de Moonpool", "Kies een interpretatie van de droom"],
+        rewards: { promotion: 70, skill: { healing: 1 } }
+      },
+      apprentice: {
+        title: "De Ambitieuze Leerling", type: "Metgezel",
+        steps: ["Praat met Vlokje in het ThunderClan-kamp", "Jaag 3 prooien voor haar", "Kies: steun of waarschuw"],
+        rewards: { promotion: 30, social: 10 }
+      },
+      exiled: {
+        title: "De Verbannen Kat", type: "Metgezel",
+        steps: ["Praat met Schim in Twolegplace", "Bezoek Twolegplace en Monster Road", "Breng verslag uit aan Schim"],
+        rewards: { promotion: 30, social: 10 }
+      },
+      healer: {
+        title: "De Oude Genezer", type: "Metgezel",
+        steps: ["Praat met Mosvel bij StormClan", "Verzamel 3 zeldzame kruiden", "Breng ze terug naar Mosvel"],
+        rewards: { promotion: 30, social: 10, skill: { healing: 2 } }
+      },
+      firstLeader: {
+        title: "De Eerste Leider", type: "Legendarisch",
+        steps: ["Verzamel 4 relieken van de Eerste Leider", "Versla de Eerste Leider in de StarClan-tempel"],
+        rewards: { promotion: 150, reputation: { ThunderClan: 15, RiverClan: 10, WindClan: 10 } }
+      },
+      darkStar: {
+        title: "De Donkere Ster", type: "Legendarisch",
+        steps: ["Betreed het Dark Forest-portaal", "Kies: stop Nachtmaan of help hem"],
+        rewards: { promotion: 120 }
+      },
+      huntGame: {
+        title: "Jachtcompetitie", type: "Minigame",
+        steps: ["Vang 6 prooien in 2 minuten"], rewards: { promotion: 40, skill: { hunting: 2 } }
+      },
+      borderGame: {
+        title: "Grensconflict", type: "Minigame",
+        steps: ["Bereik 3 geheime punten in 75 seconden"], rewards: { promotion: 40, skill: { combat: 1 } }
+      },
+      kittensGame: {
+        title: "Kittens Redden", type: "Minigame",
+        steps: ["Vind 3 verdwaalde kittens tijdens de storm"], rewards: { promotion: 35, social: 15 }
+      },
+      nightPatrol: {
+        title: "Nachtpatrouille", type: "Minigame",
+        steps: ["Verzamel 3 berichten en ontwijk de roofdieren"], rewards: { promotion: 40, skill: { leadership: 1 } }
+      },
+      roadGame: {
+        title: "Monster Road-oversteek", type: "Minigame",
+        steps: ["Steek de weg over en overleef 20 seconden"], rewards: { promotion: 45, skill: { leadership: 1 } }
+      },
+      starTrial: {
+        title: "StarClan-beproeving", type: "Legendarisch",
+        steps: ["Voltooi de beproeving van de Sterrenvelden"],
+        rewards: { promotion: 60, skill: { healing: 1, leadership: 1 } }
+      }
+    };
+
+    const activeQuests = [];
+    const completedQuests = new Set();
+
+    const achievementDefs = {
+      firstWarrior: "Eerste krijger",
+      firstBoss: "Eerste baas verslagen",
+      hunter: "Jager: 10 prooien gevangen",
+      friendAllClans: "Vriend van alle clans",
+      leader: "Leider geworden",
+      starChosen: "StarClan's Uitverkorene",
+      allFeathers: "Alle verloren herinneringen",
+      allRelics: "Alle relieken van de Eerste Leider",
+      allDens: "Alle verborgen holen gevonden",
+      mainStory: "Het grote mysterie opgelost",
+      darkEnding: "De Donkere Ster gekozen",
+      peaceEnding: "Vrede tussen de clans"
+    };
+
+    function rankData() {
+      const ladder = rankLadders[profile.path] || rankLadders.warrior;
+      return ladder.find((rank) => rank.id === profile.rank) || ladder[0];
+    }
+
+    function nextRankData() {
+      const ladder = rankLadders[profile.path] || rankLadders.warrior;
+      const index = ladder.findIndex((rank) => rank.id === profile.rank);
+      return ladder[index + 1] || null;
+    }
+
+    function skillLevel(name) {
+      return Math.floor(profile.skills[name] / 3);
+    }
+
+    function syncOverlayState() {
+      overlayOpen = !!document.querySelector(".overlay.visible") || message.classList.contains("visible");
+    }
+
+    function uiOpen() {
+      return overlayOpen || choiceOpen || !gameStarted || gameEnded;
+    }
+
+    function toast(text, kind = "") {
+      const element = document.createElement("div");
+      element.className = `toast ${kind}`;
+      element.textContent = text;
+      toasts.appendChild(element);
+      setTimeout(() => {
+        element.style.opacity = "0";
+        setTimeout(() => element.remove(), 350);
+      }, 4200);
+    }
+
+    function addPromotion(amount, reason = "") {
+      if (!gameStarted || amount === 0) return;
+      const adjusted = amount > 0
+        ? Math.round(amount * (1 + skillLevel("leadership") * 0.05)) : amount;
+      profile.promotion = Math.max(0, profile.promotion + adjusted);
+      toast(`${adjusted > 0 ? "+" : ""}${adjusted} promotiepunten${reason ? " · " + reason : ""}`, adjusted > 0 ? "good" : "bad");
+      checkPromotion();
+      updateHud();
+    }
+
+    function addSocial(amount, reason = "") {
+      if (!gameStarted || amount === 0) return;
+      profile.social = Math.max(0, profile.social + amount);
+      toast(`${amount > 0 ? "+" : ""}${amount} sociale punten${reason ? " · " + reason : ""}`, amount > 0 ? "good" : "bad");
+      updateHud();
+    }
+
+    function addSkill(skill, amount, reason = "") {
+      if (!gameStarted || !(skill in profile.skills)) return;
+      profile.skills[skill] += amount;
+      toast(`${skill[0].toUpperCase() + skill.slice(1)} +${amount}${reason ? " · " + reason : ""}`, "good");
+      updateHud();
+    }
+
+    function addReputation(clan, amount) {
+      if (!gameStarted || !(clan in profile.reputation)) return;
+      profile.reputation[clan] = THREE.MathUtils.clamp(profile.reputation[clan] + amount, -100, 100);
+      toast(`${clan}: ${amount > 0 ? "+" : ""}${amount} reputatie`, amount > 0 ? "good" : "bad");
+      if (Object.values(profile.reputation).every((value) => value >= 25)) {
+        unlockAchievement("friendAllClans");
+      }
+      updateHud();
+    }
+
+    function addRelationship(name, amount) {
+      if (!(name in profile.relationships)) return;
+      profile.relationships[name] = THREE.MathUtils.clamp(profile.relationships[name] + amount, -5, 5);
+      const labels = ["Vijand", "Rivaal", "Neutraal", "Vriend", "Beste vriend"];
+      const index = THREE.MathUtils.clamp(Math.round(profile.relationships[name]) + 2, 0, 4);
+      toast(`${name}: ${labels[index]}`, amount > 0 ? "good" : "bad");
+      updateHud();
+    }
+
+    function unlockAchievement(id) {
+      if (!gameStarted || profile.achievements.has(id)) return;
+      profile.achievements.add(id);
+      toast(`Prestatie ontgrendeld: ${achievementDefs[id]}`, "gold");
+      updateHud();
+    }
+
+    function checkPromotion() {
+      let guard = 0;
+      let changed = false;
+      while (guard++ < 5) {
+        const next = nextRankData();
+        const current = rankData();
+        if (!next || !current.goal || profile.promotion < current.goal) break;
+        profile.rank = next.id;
+        changed = true;
+        if (next.id === "leader") {
+          profile.lives = 9;
+          playerMaxHealth = 180;
+          playerHealth = playerMaxHealth;
+          unlockAchievement("leader");
+        } else if (next.id === "warrior") {
+          unlockAchievement("firstWarrior");
+        }
+        playerMaxHealth = 100 + (profile.rank === "leader" ? 80 : 0) + skillLevel("combat") * 4;
+        playerHealth = playerMaxHealth;
+        toast(`Je bent nu ${next.name}!`, "gold");
+        if (next.id === "warrior") {
+          startQuest("apprentice");
+          toast("Als krijger mag je nu vechten en een leerling begeleiden.", "gold");
+        }
+        if (next.id === "commander") toast("Als aanvoerder kun je patrouilles en jachttochten sturen via je dagboek (Q).", "gold");
+        if (next.id === "leader") toast("Als leider heb je negen levens. Roep de Gathering bijeen via je dagboek (Q).", "gold");
+      }
+      if (changed) updateHud();
+    }
+
+    function getQuest(id) {
+      return activeQuests.find((quest) => quest.id === id) || null;
+    }
+
+    function questStep(id) {
+      const quest = getQuest(id);
+      if (!quest) return "";
+      const def = questDefs[id];
+      return def.steps[Math.min(quest.stage, def.steps.length - 1)];
+    }
+
+    function startQuest(id) {
+      if (!gameStarted || !questDefs[id] || completedQuests.has(id) || getQuest(id)) return;
+      activeQuests.push({ id, stage: 0, progress: {} });
+      if (id === "patrol") {
+        for (const markerId of ["patrolA", "patrolB", "patrolC"]) setMarkerActive(markerId, true);
+      }
+      toast(`Nieuwe quest: ${questDefs[id].title}`, "gold");
+      updateQuestTracker();
+    }
+
+    function advanceQuest(id, message) {
+      const quest = getQuest(id);
+      if (!quest) return;
+      quest.stage++;
+      if (message) toast(message, "good");
+      updateQuestTracker();
+    }
+
+    function finishQuest(id) {
+      const quest = getQuest(id);
+      if (!quest || !questDefs[id]) return;
+      const def = questDefs[id];
+      activeQuests.splice(activeQuests.indexOf(quest), 1);
+      completedQuests.add(id);
+      const rewards = def.rewards || {};
+      if (rewards.promotion) addPromotion(rewards.promotion, "quest voltooid");
+      if (rewards.social) addSocial(rewards.social, "quest voltooid");
+      if (rewards.skill) for (const [skill, amount] of Object.entries(rewards.skill)) addSkill(skill, amount);
+      if (rewards.reputation) for (const [clan, amount] of Object.entries(rewards.reputation)) addReputation(clan, amount);
+      toast(`Quest voltooid: ${def.title}`, "gold");
+      if (id === "moonflowers") startQuest("patrol");
+      if (id === "patrol") {
+        startQuest("tunnels");
+        addReputation("ThunderClan", 8);
+      }
+      if (id === "tunnels") startQuest("prophecy");
+      if (id === "prophecy") {
+        startQuest("firstLeader");
+        startQuest("darkStar");
+        profile.flags.starClanUnlocked = true;
+        regionById.starclan.discovered = true;
+        unlockAchievement("starChosen");
+        toast("StarClan opent de weg naar de Sterrenvelden. De Moonpool kan je nu naar StarClan brengen.", "gold");
+      }
+      if (id === "starTrial") {
+        profile.story.starTrialDone = true;
+        unlockAchievement("starChosen");
+        toast("StarClan zegent je pad. De Sterrenvelden zijn trots op je.", "gold");
+      }
+      if (["patrol", "tunnels", "prophecy"].every((key) => completedQuests.has(key))) {
+        unlockAchievement("mainStory");
+      }
+      updateHud();
+    }
+
+    function setMarkerActive(id, active) {
+      for (const marker of landMarkers) {
+        if (marker.id !== id) continue;
+        marker.active = active;
+        marker.mesh.visible = active;
+      }
+    }
+
+    function markerDistance(marker) {
+      return Math.hypot(player.position.x - marker.x, player.position.z - marker.z);
+    }
+
+    function findMarkerNear(ids, range = 4) {
+      for (const id of ids) {
+        const marker = landMarkers.find((candidate) => candidate.id === id && candidate.active);
+        if (marker && markerDistance(marker) < range) return marker;
+      }
+      return null;
+    }
+
+    function createMarker(id, x, z, color, label, kind = "quest") {
+      const group = new THREE.Group();
+      group.position.set(x, groundHeight(x, z) + 2.2, z);
+      const material = new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 1.1, roughness: 0.35 });
+      group.add(new THREE.Mesh(new THREE.OctahedronGeometry(0.34), material));
+      const beam = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.04, 0.16, 2.4, 6),
+        new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.3, depthWrite: false })
+      );
+      beam.position.y = -1.2;
+      group.add(beam);
+      scene.add(group);
+      const marker = { id, x, z, mesh: group, color, label, kind, active: true };
+      landMarkers.push(marker);
+      return marker;
+    }
+
+    function updateHud() {
+      if (!profile.path) return;
+      const current = rankData();
+      const next = nextRankData();
+      rankBadge.textContent = current.name;
+      pointLabel.textContent = next && current.goal
+        ? `${profile.promotion} / ${current.goal} punten` : `${profile.promotion} punten`;
+      promotionFill.style.width = next && current.goal
+        ? `${THREE.MathUtils.clamp(profile.promotion / current.goal * 100, 0, 100)}%` : "100%";
+      socialLabel.textContent = `Sociaal ${profile.social}`;
+      seasonLabel.textContent = `${seasonNames[profile.seasonIndex]} · Dag ${profile.day}`;
+      livesLabel.hidden = profile.rank !== "leader";
+      livesLabel.textContent = `Levens ${profile.lives}`;
+      statusEffect.textContent = profile.flags.storm ? "Storm boven het woud" : "";
+      updateQuestTracker();
+    }
+
+    function updateQuestTracker() {
+      if (!gameStarted) {
+        questTracker.innerHTML = "";
+        return;
+      }
+      const tutorial = getQuest("moonflowers");
+      counter.style.display = tutorial ? "block" : "none";
+      counter.textContent = `Maanbloemen: ${collected} / ${herbs.length}`;
+      objective.textContent = activeQuests.length
+        ? "Je dagboek (Q) houdt je opdrachten bij." : "Verken het woud en help je clan.";
+      if (activeQuests.length === 0) {
+        questTracker.innerHTML = "<div class='quest-objective'>Geen actieve quests. Praat met katten of open het activiteitenbord bij Fourtrees.</div>";
+        return;
+      }
+      questTracker.innerHTML = activeQuests.map((quest) => {
+        const def = questDefs[quest.id];
+        const index = Math.min(quest.stage, def.steps.length - 1);
+        const done = quest.stage >= def.steps.length - 1;
+        const step = def.steps[index];
+        return `<div><span class="quest-name">${def.title}</span>` +
+          `<div class="quest-objective ${done ? "quest-done" : ""}">${done ? "✓ " : "• "}${step}</div></div>`;
+      }).join("");
+    }
+
+    function showChoice(title, text, options) {
+      if (gameStarted === false) return;
+      choiceTitle.textContent = title;
+      choiceText.textContent = text;
+      choiceOptions.innerHTML = "";
+      for (const option of options) {
+        const button = document.createElement("button");
+        button.className = "choice-option";
+        button.innerHTML = `${option.label}${option.sub ? `<small>${option.sub}</small>` : ""}`;
+        button.addEventListener("click", () => {
+          hideChoice();
+          option.action();
+        });
+        choiceOptions.appendChild(button);
+      }
+      choiceOverlay.classList.add("visible");
+      choiceOpen = true;
+      keys.clear();
+      syncOverlayState();
+    }
+
+    function hideChoice() {
+      choiceOverlay.classList.remove("visible");
+      choiceOpen = false;
+      syncOverlayState();
+    }
+
+    function hideOverlay(id) {
+      document.getElementById(id).classList.remove("visible");
+      syncOverlayState();
+    }
+
+    function openJournal() {
+      if (!gameStarted || choiceOpen || gameEnded) return;
+      renderJournal();
+      journalOverlay.classList.add("visible");
+      keys.clear();
+      syncOverlayState();
+    }
+
+    function closeJournal() {
+      hideOverlay("journal");
+    }
+
+    function openTravel() {
+      if (!gameStarted || choiceOpen || gameEnded) return;
+      renderTravel();
+      travelOverlay.classList.add("visible");
+      keys.clear();
+      syncOverlayState();
+    }
+
+    function closeTravel() {
+      hideOverlay("travel");
+    }
+
+    function renderJournal() {
+      const reputationRows = Object.entries(profile.reputation).map(([clan, value]) =>
+        `<li>${clan}: <strong>${value > 0 ? "+" : ""}${value}</strong></li>`
+      ).join("");
+      const skillRows = Object.entries(profile.skills).map(([skill, value]) =>
+        `<li>${skill[0].toUpperCase() + skill.slice(1)}: niveau ${Math.floor(value / 3)} (${value} XP)</li>`
+      ).join("");
+      const relationRows = Object.entries(profile.relationships).map(([name, value]) => {
+        const labels = ["Vijand", "Rivaal", "Neutraal", "Vriend", "Beste vriend"];
+        return `<li>${name}: ${labels[THREE.MathUtils.clamp(Math.round(value) + 2, 0, 4)]}</li>`;
+      }).join("");
+      const questRows = activeQuests.length
+        ? activeQuests.map((quest) => {
+          const def = questDefs[quest.id];
+          return `<li><strong>${def.title}</strong><br><span class="muted">${questStep(quest.id)}</span></li>`;
+        }).join("")
+        : "<li class='muted'>Geen actieve quests.</li>";
+      const doneRows = [...completedQuests].map((id) =>
+        `<li class="done">✓ ${questDefs[id] ? questDefs[id].title : id}</li>`
+      ).join("") || "<li class='muted'>Nog niets voltooid.</li>";
+      const achievementRows = [...profile.achievements].map((id) =>
+        `<li class="done">🏆 ${achievementDefs[id]}</li>`
+      ).join("") || "<li class='muted'>Nog geen prestaties.</li>";
+      const cosmeticRows = profile.cosmetics.length
+        ? profile.cosmetics.map((item) => `<li>${item}</li>`).join("")
+        : "<li class='muted'>Nog geen cosmetische beloningen.</li>";
+      const commanderActions = ["commander", "leader"].includes(profile.rank)
+        ? `<div class="journal-box"><strong>Clanbeheer</strong>
+            <div class="choice-options" style="margin-top:8px">
+              <button class="choice-option" data-action="patrol">Stuur een patrouille<small>+8 promotie, +1 leiderschap</small></button>
+              <button class="choice-option" data-action="huntPatrol">Stuur een jachtpatrouille<small>+5 promotie, +1 jacht</small></button>
+            </div></div>` : "";
+      const leaderActions = profile.rank === "leader"
+        ? `<div class="journal-box"><strong>Leider</strong>
+            <div class="choice-options" style="margin-top:8px">
+              <button class="choice-option" data-action="gathering">Roep de Gathering bijeen<small>Kies het einde van je verhaal</small></button>
+            </div></div>` : "";
+      const doctorActions = profile.rank === "doctor"
+        ? `<div class="journal-box"><strong>Genezer</strong>
+            <div class="choice-options" style="margin-top:8px">
+              <button class="choice-option" data-action="heal">Behandel een zieke kat<small>+6 promotie, +4 sociaal, +1 genezing</small></button>
+            </div></div>` : "";
+
+      journalContent.innerHTML = `
+        <div class="journal-grid">
+          <div class="journal-box">
+            <h3>Rang</h3>
+            <p><strong>${rankData().name}</strong> · ${profile.path === "medicine" ? "Genezerspad" : "Krijgerspad"}</p>
+            <p>Promotiepunten: <strong>${profile.promotion}</strong>${nextRankData() ? ` / ${nextRankData().goal}` : ""}</p>
+            <p>Sociaal: <strong>${profile.social}</strong></p>
+            <p>${profile.rank === "leader" ? `Levens: <strong>${profile.lives}</strong>` : "Nog geen negen levens."}</p>
+          </div>
+          <div class="journal-box">
+            <h3>Vaardigheden</h3>
+            <ul>${skillRows}</ul>
+          </div>
+          <div class="journal-box">
+            <h3>Reputatie</h3>
+            <ul>${reputationRows}</ul>
+            <h3>Relaties</h3>
+            <ul>${relationRows}</ul>
+          </div>
+          <div class="journal-box">
+            <h3>Verzameling</h3>
+            <p>Veren: <strong>${profile.feathers} / ${featherPickups.length}</strong></p>
+            <p>Relieken: <strong>${profile.story.leaderRelics} / ${relicPickups.length}</strong></p>
+            <p>Verborgen holen: <strong>${profile.cosmetics.length} / ${hiddenDens.length}</strong></p>
+            <p>Trofeeën: <strong>${profile.trophies.length}</strong></p>
+            <ul>${cosmeticRows}</ul>
+            ${profile.trophies.length ? `<ul>${profile.trophies.map((item) => `<li>🏆 ${item}</li>`).join("")}</ul>` : ""}
+          </div>
+          <div class="journal-box">
+            <h3>Actieve quests</h3>
+            <ul>${questRows}</ul>
+          </div>
+          <div class="journal-box">
+            <h3>Voltooid</h3>
+            <ul>${doneRows}</ul>
+            <h3>Prestaties</h3>
+            <ul>${achievementRows}</ul>
+          </div>
+          ${commanderActions}
+          ${leaderActions}
+          ${doctorActions}
+          <div class="journal-box">
+            <h3>Besturing</h3>
+            <ul>
+              <li>WASD / pijltjes: lopen · Shift: rennen</li>
+              <li>F: vechten of jagen · R: vluchten</li>
+              <li>E: helpen · G: weigeren · Spatie: actie</li>
+              <li>Q: dagboek · T: reizen</li>
+            </ul>
+          </div>
+        </div>`;
+    }
+
+    function handleJournalAction(action) {
+      const now = performance.now() / 1000;
+      if (action === "patrol") {
+        if (now < (profile.flags.nextPatrol || 0)) { toast("De patrouille is al onderweg.", "bad"); return; }
+        profile.flags.nextPatrol = now + 20;
+        addPromotion(8, "patrouille geleid"); addSkill("leadership", 1); addReputation("ThunderClan", 1);
+      } else if (action === "huntPatrol") {
+        if (now < (profile.flags.nextHunt || 0)) { toast("De jachtpatrouille is al onderweg.", "bad"); return; }
+        profile.flags.nextHunt = now + 20;
+        addPromotion(5, "jachtpatrouille"); addSkill("hunting", 1);
+      } else if (action === "heal") {
+        if (now < (profile.flags.nextHeal || 0)) { toast("Je hebt net een kat behandeld.", "bad"); return; }
+        profile.flags.nextHeal = now + 20;
+        addPromotion(6, "kat behandeld"); addSocial(4); addSkill("healing", 1);
+      } else if (action === "gathering") {
+        openGatheringEnding();
+      }
+      renderJournal();
+      updateHud();
+    }
+
+    function openGatheringEnding() {
+      hideOverlay("journal");
+      const peacePossible = ["ThunderClan", "RiverClan", "WindClan", "ShadowClan"]
+        .every((clan) => profile.reputation[clan] >= 0);
+      const options = [
+        {
+          label: "Het StarClan-einde", sub: completedQuests.has("firstLeader") ? "Je wordt een legendarische leider." : "Voltooi eerst 'De Eerste Leider'.",
+          action: () => {
+            if (!completedQuests.has("firstLeader")) { toast("De Eerste Leider is nog niet verslagen.", "bad"); return; }
+            unlockAchievement("starChosen");
+            showEnding("Sterrenleider", "Je leidt je clan met de zegen van StarClan. De Eerste Leider kijkt trots toe vanuit de Sterrenvelden en jouw naam wordt in het sterrenlicht geschreven.");
+          }
+        },
+        {
+          label: "Het vrede-einde", sub: peacePossible ? "Alle clans werken samen." : "Alle clans moeten een niet-negatieve reputatie hebben.",
+          action: () => {
+            if (!peacePossible) { toast("De clans vertrouwen je nog niet genoeg.", "bad"); return; }
+            unlockAchievement("peaceEnding");
+            showEnding("Vrede tussen de clans", "Je sluit een verbond met RiverClan, WindClan en ShadowClan. Samen bewaken jullie de grenzen en delen jullie prooi in tijden van nood.");
+          }
+        },
+        {
+          label: "Het oorlogs-einde", sub: "Je veroorzaakt een grote clanoorlog.",
+          action: () => showEnding("De grote clanoorlog", "Je kiest voor macht. De clans trekken ten strijde en het woud verandert voor altijd. Jouw naam wordt met ontzag en angst genoemd.")
+        },
+        {
+          label: "Het Dark Forest-einde", sub: profile.story.darkStarChoice === "help" ? "Nachtmaan staat aan je zijde." : "Kies eerst in 'De Donkere Ster' voor Nachtmaan.",
+          action: () => {
+            if (profile.story.darkStarChoice !== "help") { toast("Nachtmaan heeft je nog niet aanvaard.", "bad"); return; }
+            unlockAchievement("darkEnding");
+            showEnding("De Donkere Ster", "Samen met Nachtmaan grijp je de macht. Rode mist kruipt over het woud, maar jouw clan overleeft — sterker en donkerder dan ooit.");
+          }
+        }
+      ];
+      showChoice("De Gathering", "Alle clans zijn samengekomen bij Fourtrees. Als leider kies je de koers van het woud.", options);
+    }
+
+    function renderTravel() {
+      const list = worldRegions.filter((region) => !region.hidden && !region.dream);
+      travelOptions.innerHTML = list.map((region) => {
+        const isCurrent = Math.hypot(player.position.x - region.x, player.position.z - region.z) < region.radius + 8;
+        const known = region.discovered;
+        return `<button class="travel-button ${known ? "discovered" : "unknown"} ${isCurrent ? "current" : ""}" data-region="${region.id}" ${known ? "" : "disabled"}>` +
+          `<strong>${known ? region.name : "???"}</strong><small>${known ? (isCurrent ? "Je bent hier" : "Reis hierheen") : "Nog niet ontdekt"}</small></button>`;
+      }).join("");
+    }
+
+    function travelTo(id) {
+      const region = regionById[id];
+      if (!region || !region.discovered) return;
+      const targetX = region.x + 4;
+      const targetZ = region.z + 4;
+      player.position.set(targetX, groundHeight(targetX, targetZ), targetZ);
+      playerSpeed = 0;
+      endCombat(true, true);
+      closeTravel();
+      toast(`Je reist naar ${region.name}.`, "good");
+      updateHud();
+    }
+
+    function showEnding(title, text) {
+      gameEnded = true;
+      document.getElementById("ending-title").textContent = title;
+      document.getElementById("ending-text").textContent = text;
+      message.classList.add("visible");
+      syncOverlayState();
+    }
+
+    function updateExileProgress() {
+      const quest = getQuest("exiled");
+      if (!quest || quest.stage < 1 || quest.stage >= 2) return;
+      if (profile.story.exileVisits.twoleg && profile.story.exileVisits.road) {
+        advanceQuest("exiled", "Je hebt Twolegplace en Monster Road verkend. Breng verslag uit aan Schim.");
+      }
+    }
+
+    function discoverNearbyRegions() {
+      for (const region of worldRegions) {
+        if (region.hidden || region.dream || region.discovered) continue;
+        if (Math.hypot(player.position.x - region.x, player.position.z - region.z) < region.radius + 7) {
+          region.discovered = true;
+          toast(`Nieuw gebied ontdekt: ${region.name}`, "gold");
+          if (region.id === "twoleg") {
+            profile.story.exileVisits.twoleg = true;
+            startQuest("exiled");
+          }
+          if (region.id === "road") {
+            profile.story.exileVisits.road = true;
+            updateExileProgress();
+          }
+        }
+      }
+    }
 
     function updateHealthBars() {
-      document.getElementById("player-health-fill").style.width = `${playerHealth}%`;
-      document.getElementById("player-health-label").textContent = playerHealth;
-      document.getElementById("rival-health-fill").style.width = `${rivalHealth}%`;
-      document.getElementById("rival-health-label").textContent = rivalHealth;
+      const playerPercent = THREE.MathUtils.clamp(playerHealth / playerMaxHealth * 100, 0, 100);
+      document.getElementById("player-health-fill").style.width = `${playerPercent}%`;
+      document.getElementById("player-health-label").textContent = Math.round(playerHealth);
+      if (combat) {
+        const percent = THREE.MathUtils.clamp(combat.hp / combat.maxHp * 100, 0, 100);
+        document.getElementById("rival-name").textContent = combat.name;
+        document.getElementById("rival-health-fill").style.width = `${percent}%`;
+        document.getElementById("rival-health-label").textContent = Math.max(0, Math.round(combat.hp));
+      }
     }
 
     function mapPosition(x, z) {
@@ -1772,59 +3604,53 @@
       for (const tree of forestMarkers) {
         const point = mapPosition(tree.x, tree.z);
         context.beginPath();
-        context.arc(point.x, point.y, 1.5, 0, Math.PI * 2);
+        context.arc(point.x, point.y, 1.2, 0, Math.PI * 2);
         context.fill();
       }
 
-      const campPoint = mapPosition(campCenter.x, campCenter.z);
-      context.fillStyle = "#9c855f";
-      context.beginPath();
-      context.arc(campPoint.x, campPoint.y, 7, 0, Math.PI * 2);
-      context.fill();
-      context.strokeStyle = "#4a3a28";
-      context.lineWidth = 1.5;
-      context.stroke();
-
-      const stormPoint = mapPosition(stormCenter.x, stormCenter.z);
-      context.fillStyle = "#6b7d72";
-      context.beginPath();
-      context.arc(stormPoint.x, stormPoint.y, 7, 0, Math.PI * 2);
-      context.fill();
-      context.strokeStyle = "#394943";
-      context.lineWidth = 1.5;
-      context.stroke();
-      context.fillStyle = "#84d8ff";
-      context.beginPath();
-      context.arc(stormPoint.x, stormPoint.y - 2.5, 2, 0, Math.PI * 2);
-      context.fill();
+      for (const region of worldRegions) {
+        if (region.hidden) continue;
+        if (!region.discovered && region.id !== "thunder" && region.id !== "storm") continue;
+        const point = mapPosition(region.x, region.z);
+        context.fillStyle = region.color + "cc";
+        context.beginPath();
+        context.arc(point.x, point.y, region.id === "fourtrees" ? 6 : 5, 0, Math.PI * 2);
+        context.fill();
+        context.strokeStyle = "#101a13";
+        context.lineWidth = 1;
+        context.stroke();
+      }
 
       const springPoint = mapPosition(spring.position.x, spring.position.z);
       context.fillStyle = "#74d2d0";
       context.beginPath();
-      context.arc(springPoint.x, springPoint.y, 5, 0, Math.PI * 2);
+      context.arc(springPoint.x, springPoint.y, 4, 0, Math.PI * 2);
       context.fill();
-      context.strokeStyle = "#d4f4d6";
-      context.lineWidth = 1.5;
-      context.stroke();
+
+      for (const marker of landMarkers) {
+        if (!marker.active || marker.id === "starCamp") continue;
+        if (marker.kind === "region" || marker.kind === "activity") continue;
+        const point = mapPosition(marker.x, marker.z);
+        context.fillStyle = marker.color;
+        context.beginPath();
+        context.arc(point.x, point.y, marker.kind === "clue" ? 3 : 2.5, 0, Math.PI * 2);
+        context.fill();
+      }
 
       for (const herb of herbs) {
         if (herb.collected) continue;
         const point = mapPosition(herb.mesh.position.x, herb.mesh.position.z);
         context.fillStyle = "#f4dda0";
         context.beginPath();
-        context.arc(point.x, point.y, 3.5, 0, Math.PI * 2);
+        context.arc(point.x, point.y, 2.4, 0, Math.PI * 2);
         context.fill();
       }
 
-      if (questStage === "rival" && rivalHealth > 0) {
+      if (rival.visible) {
         const rivalPoint = mapPosition(rival.position.x, rival.position.z);
         context.fillStyle = "#ed725e";
         context.beginPath();
-        context.moveTo(rivalPoint.x, rivalPoint.y - 6);
-        context.lineTo(rivalPoint.x + 6, rivalPoint.y);
-        context.lineTo(rivalPoint.x, rivalPoint.y + 6);
-        context.lineTo(rivalPoint.x - 6, rivalPoint.y);
-        context.closePath();
+        context.arc(rivalPoint.x, rivalPoint.y, 4, 0, Math.PI * 2);
         context.fill();
       }
 
@@ -1845,54 +3671,840 @@
       context.restore();
     }
 
-    addEventListener("keydown", (event) => {
-      const key = event.key.toLowerCase();
-      if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(key)) event.preventDefault();
-      keys.add(key);
-      if (key === " " && !gameEnded) interact();
-      if (key === "f" && !gameEnded) attackRival();
-    });
-    addEventListener("keyup", (event) => keys.delete(event.key.toLowerCase()));
-    addEventListener("blur", () => keys.clear());
-
-    function interact() {
-      if (questStage !== "spring" || Math.hypot(player.position.x - spring.position.x, player.position.z - spring.position.z) > 8) return;
-      questStage = "rival";
-      rival.visible = true;
-      combatHud.hidden = false;
-      document.getElementById("map-rival-key").hidden = false;
-      objective.textContent = "Zoek Tigerclaw, de verbannen wachter, en versla hem.";
-      help.textContent = "WASD of pijltjes: lopen · Shift: rennen · rechtermuisknop slepen: camera draaien · F: aanvallen";
+    function startGame(path) {
+      if (gameStarted) return;
+      profile.path = path;
+      profile.rank = path === "warrior" ? "student" : "medicineStudent";
+      gameStarted = true;
+      profile.startedAt = clock.elapsedTime;
+      profile.day = 1;
+      nextRandomEventAt = clock.elapsedTime + 90;
+      startOverlay.classList.remove("visible");
+      syncOverlayState();
+      startQuest("moonflowers");
+      updateHud();
+      playerMaxHealth = 100;
+      playerHealth = playerMaxHealth;
+      toast(path === "warrior"
+        ? "Je begint als leerling. Voltooi kleine taken om krijger te worden."
+        : "Je begint als genezersleerling. Verzamel kruiden en help zieke katten.", "gold");
     }
 
-    function attackRival() {
-      if (questStage !== "rival" || performance.now() < nextPlayerAttack) return;
-      nextPlayerAttack = performance.now() + 550;
-      const distance = Math.hypot(player.position.x - rival.position.x, player.position.z - rival.position.z);
-      if (distance > 3.8) {
-        prompt.textContent = "Kom dichterbij om aan te vallen";
-        prompt.style.opacity = "1";
+    document.querySelectorAll(".path-button").forEach((button) => {
+      button.addEventListener("click", () => startGame(button.dataset.path));
+    });
+    document.querySelectorAll("[data-close]").forEach((button) => {
+      button.addEventListener("click", () => hideOverlay(button.dataset.close));
+    });
+    journalContent.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-action]");
+      if (button) handleJournalAction(button.dataset.action);
+    });
+    travelOptions.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-region]");
+      if (button) travelTo(button.dataset.region);
+    });
+
+    function canFight() {
+      return profile.path === "warrior" || profile.rank === "doctor" || profile.rank === "leader" || profile.flags.storyCombat;
+    }
+
+    function startCombatWithRival() {
+      if (!rival.visible || combat) return;
+      combatter();
+    }
+
+    function combatter() {
+      combat = { name: "Tigerclaw", hp: rivalHealth, maxHp: 100, rival: true, enemy: null };
+      combatHud.hidden = false;
+      updateHealthBars();
+      help.textContent = "F: aanvallen · R: vluchten · Blijf dichtbij om Tigerclaw te raken";
+      profile.flags.storyCombat = true;
+    }
+
+    function startCombatWithEnemy(enemy) {
+      if (enemy.dormant || enemy.defeated) {
+        toast(enemy.name + " is nog niet actief.", "bad");
+        return;
+      }
+      if (!canFight() && !enemy.questId) {
+        toast("Als leerling mag je nog niet vechten. Help eerst je clan en groei naar krijger.", "bad");
+        return;
+      }
+      combat = { name: enemy.name, hp: enemy.hp, maxHp: enemy.maxHp, rival: false, enemy };
+      enemy.aggroed = true;
+      combatHud.hidden = false;
+      updateHealthBars();
+      help.textContent = "F: aanvallen · R: vluchten";
+    }
+
+    function endCombat(fled = false, silent = false) {
+      if (!combat) return;
+      if (fled && !silent) {
+        addPromotion(-12, "weggevlucht uit een gevecht");
+        addSocial(-4, "weggevlucht");
+        toast("Je vlucht weg. Dat kost promotie- en sociale punten.", "bad");
+      }
+      if (combat.rival && fled) rivalHealth = 100;
+      combat = null;
+      combatHud.hidden = true;
+      help.textContent = "WASD: lopen · Shift: rennen · F: vechten/jagen · E: helpen · G: weigeren · Spatie: actie · Q: dagboek · T: reizen · R: vluchten";
+      lastCombatPrompt = "";
+    }
+
+    function attackNearest() {
+      if (!gameStarted || uiOpen() || performance.now() < nextPlayerAttack) return;
+      if (combat) {
+        nextPlayerAttack = performance.now() + Math.max(280, 550 - skillLevel("combat") * 35);
+        const target = combat.rival ? rival : combat.enemy.mesh;
+        const distance = Math.hypot(player.position.x - target.position.x, player.position.z - target.position.z);
+        if (distance > 4.3) {
+          prompt.textContent = "Kom dichterbij om aan te vallen";
+          prompt.style.opacity = "1";
+          return;
+        }
+        player.userData.attackStartedAt = clock.elapsedTime;
+        player.userData.attackSide *= -1;
+        if (combat.rival) rival.userData.hitStartedAt = clock.elapsedTime;
+        else combat.enemy.mesh.userData.hitStartedAt = clock.elapsedTime;
+        const critical = Math.random() < 0.15;
+        const damage = Math.round((22 + skillLevel("combat") * 6) * (critical ? 1.6 : 1));
+        combat.hp = Math.max(0, combat.hp - damage);
+        if (combat.rival) rivalHealth = Math.round(combat.hp);
+        updateHealthBars();
+        if (combat.hp === 0) {
+          if (combat.rival) defeatRival();
+          else defeatEnemy(combat.enemy);
+          return;
+        }
         return;
       }
 
-      player.userData.attackStartedAt = clock.elapsedTime;
-      player.userData.attackSide *= -1;
-      rival.userData.hitStartedAt = clock.elapsedTime;
-      rivalHealth = Math.max(0, rivalHealth - 25);
+      const nearPrey = preyAnimals.find((animal) =>
+        !animal.caught && Math.hypot(animal.mesh.position.x - player.position.x, animal.mesh.position.z - player.position.z) < 2.9 + skillLevel("hunting") * 0.35
+      );
+      if (nearPrey) {
+        catchPrey(nearPrey);
+        return;
+      }
+
+      if (rival.visible && Math.hypot(player.position.x - rival.position.x, player.position.z - rival.position.z) < 4.5) {
+        startCombatWithRival();
+        return;
+      }
+
+      const nearEnemy = enemies.find((enemy) =>
+        !enemy.defeated && !enemy.dormant &&
+        Math.hypot(enemy.mesh.position.x - player.position.x, enemy.mesh.position.z - player.position.z) < 4.5
+      );
+      if (nearEnemy) {
+        startCombatWithEnemy(nearEnemy);
+        return;
+      }
+      prompt.textContent = "Er is niets in de buurt om aan te vallen";
+      prompt.style.opacity = "1";
+    }
+
+    function catchPrey(animal) {
+      animal.caught = true;
+      animal.mesh.visible = false;
+      animal.respawnAt = clock.elapsedTime + 30;
+      addPromotion(3, "prooi gevangen");
+      addSkill("hunting", 1);
+      profile.flags.preyCaught = (profile.flags.preyCaught || 0) + 1;
+      if (profile.flags.preyCaught >= 10) unlockAchievement("hunter");
+      if (activeMinigame && (activeMinigame.type === "hunt" || activeMinigame.type === "star")) {
+        activeMinigame.progress++;
+        updateMinigameHud();
+        if (activeMinigame.progress >= activeMinigame.target) finishMinigame(true);
+      }
+      if (getQuest("apprentice") && getQuest("apprentice").stage === 1) {
+        profile.story.preyForVlokje++;
+        toast(`Prooi voor Vlokje: ${Math.min(profile.story.preyForVlokje, 3)} / 3`, "good");
+        if (profile.story.preyForVlokje >= 3) {
+          advanceQuest("apprentice", "Je hebt genoeg prooien voor Vlokje. Ga terug naar het kamp.");
+          setMarkerActive("apprentice", true);
+        }
+      }
+    }
+
+    function defeatRival() {
+      rival.visible = false;
+      rivalHealth = 100;
+      endCombat(false, true);
+      if (getQuest("patrol") && getQuest("patrol").stage === 1) {
+        advanceQuest("patrol", "Tigerclaw is verslagen. Nu moet je kiezen.");
+        showChoice("De waarheid of je clan?", "Je ontdekt dat Tigerclaw in opdracht van ShadowClan handelde. De andere clans willen de waarheid horen. Bescherm je clan met een leugen, of vertel alles?", [
+          {
+            label: "Vertel de waarheid", sub: "ThunderClan +8, RiverClan +10, ShadowClan -10, sociaal +10",
+            action: () => {
+              addReputation("ThunderClan", 8); addReputation("RiverClan", 10); addReputation("ShadowClan", -10); addSocial(10);
+              finishQuest("patrol");
+            }
+          },
+          {
+            label: "Bescherm je clan met een leugen", sub: "ThunderClan +20, andere clans -10, promotie +10",
+            action: () => {
+              addReputation("ThunderClan", 20); addReputation("RiverClan", -10); addReputation("WindClan", -10); addReputation("ShadowClan", -10);
+              addPromotion(10, "clan beschermd"); finishQuest("patrol");
+            }
+          }
+        ]);
+      }
+    }
+
+    function defeatEnemy(enemy) {
+      enemy.defeated = true;
+      enemy.mesh.visible = false;
+      endCombat(false, true);
+      if (enemy.reward) {
+        if (enemy.reward.promotion) addPromotion(enemy.reward.promotion, enemy.name + " verslagen");
+        if (enemy.reward.relic) {
+          profile.trophies.push(enemy.reward.relic);
+          toast(`Trofee verkregen: ${enemy.reward.relic}`, "gold");
+        }
+        if (enemy.reward.reputation) for (const [clan, amount] of Object.entries(enemy.reward.reputation)) addReputation(clan, amount);
+      }
+      if (enemy.boss) unlockAchievement("firstBoss");
+      if (enemy.starTrial && activeMinigame && activeMinigame.type === "star") {
+        activeMinigame.progress++;
+        updateMinigameHud();
+        if (activeMinigame.progress >= activeMinigame.target) finishMinigame(true);
+      }
+      if (enemy.questId === "firstLeader") {
+        finishQuest("firstLeader");
+        profile.flags.firstLeaderDefeated = true;
+        unlockAchievement("starChosen");
+        toast("De Eerste Leider buigt voor je. Je draagt nu de kroon van alle clans. Als leider kun je bij de Gathering je uiteindelijke einde kiezen.", "gold");
+      }
+      if (enemy.questId === "darkStar") {
+        profile.story.darkStarChoice = "stop";
+        finishQuest("darkStar");
+      }
+    }
+
+    function playerDefeated() {
+      if (profile.rank === "leader" && profile.lives > 0) {
+        profile.lives--;
+        playerHealth = playerMaxHealth;
+        endCombat(false, true);
+        toast(`StarClan geeft je een nieuw leven. Levens over: ${profile.lives}`, "gold");
+        updateHealthBars();
+        updateHud();
+        return;
+      }
+      if (activeMinigame) finishMinigame(false);
+      addPromotion(-15, "verslagen in een gevecht");
+      addSocial(-5, "verslagen");
+      playerHealth = playerMaxHealth;
+      player.position.set(campCenter.x + 10, groundHeight(campCenter.x + 10, campCenter.z + 10), campCenter.z + 10);
+      endCombat(false, true);
+      toast("Je bent verslagen en wordt naar het kamp teruggebracht.", "bad");
       updateHealthBars();
-      if (rivalHealth === 0) finishGame(true);
     }
 
-    function finishGame(won) {
-      gameEnded = true;
-      questStage = won ? "won" : "lost";
-      document.getElementById("ending-title").textContent = won ? "Het woud is veilig" : "Je bent verslagen";
-      document.getElementById("ending-text").textContent = won
-        ? "Je hebt Tigerclaw verslagen en de rust in het woud hersteld. De maanbloemen zijn terug bij de Bron en de dieren kunnen veilig drinken."
-        : "Tigerclaw heeft je verslagen. Rust even uit en probeer het opnieuw.";
-      message.classList.add("visible");
+    function fleeCombat() {
+      if (!combat) return;
+      endCombat(true);
     }
 
+    function nearestFriendlyNpc(range = 4.2) {
+      let best = null;
+      let bestDistance = range;
+      for (const npc of friendlyNpcs) {
+        const distance = Math.hypot(player.position.x - npc.x, player.position.z - npc.z);
+        if (distance < bestDistance) { best = npc; bestDistance = distance; }
+      }
+      return best;
+    }
+
+    function firstNpcHelp(npc) {
+      if (npc.helped) return;
+      npc.helped = true;
+      addPromotion(6, npc.name + " geholpen");
+      addSocial(8, npc.name + " geholpen");
+      addSkill("leadership", 1);
+      addRelationship(npc.name, 1);
+      toast(`${npc.name}: ${npc.helpText}`, "good");
+    }
+
+    function helpNearestNpc() {
+      if (!gameStarted || uiOpen()) return;
+      const npc = nearestFriendlyNpc(4.2);
+      if (!npc) return;
+
+      if (npc.name === "Vlokje") {
+        if (!getQuest("apprentice") && !completedQuests.has("apprentice")) startQuest("apprentice");
+        const quest = getQuest("apprentice");
+        if (quest && quest.stage === 0) {
+          firstNpcHelp(npc);
+          advanceQuest("apprentice", "Vlokje wil drie prooien zien. Jaag er drie en kom terug.");
+        } else if (quest && quest.stage <= 1) {
+          toast(`Vlokje: ${profile.story.preyForVlokje} / 3 prooien. Ga jagen en kom terug.`, "bad");
+        } else if (quest && quest.stage >= 2) {
+          showChoice("Vlokje's toekomst", "Vlokje heeft genoeg prooien voor de clan verzameld. Ze wil meer verantwoordelijkheid, maar de oudste krijgers twijfelen nog. Wat zeg je?", [
+            {
+              label: "Steun haar als krijger", sub: "Vlokje +2 relatie, ThunderClan +6, sociaal +8",
+              action: () => {
+                addRelationship("Vlokje", 2);
+                addReputation("ThunderClan", 6);
+                addSocial(8);
+                finishQuest("apprentice");
+              }
+            },
+            {
+              label: "Waarschuw haar voor overmoed", sub: "Vlokje +1 relatie, leiderschap +1, promotie +8",
+              action: () => {
+                addRelationship("Vlokje", 1);
+                addSkill("leadership", 1);
+                addPromotion(8, "leerling gewaarschuwd");
+                finishQuest("apprentice");
+              }
+            }
+          ]);
+        } else {
+          toast("Vlokje knikt dankbaar. Je hebt haar al geholpen.");
+        }
+        return;
+      }
+
+      if (npc.name === "Mosvel") {
+        if (!getQuest("healer") && !completedQuests.has("healer")) startQuest("healer");
+        const quest = getQuest("healer");
+        if (quest && quest.stage === 0) {
+          firstNpcHelp(npc);
+          advanceQuest("healer", "Mosvel vraagt om drie zeldzame kruiden. Ze zijn te vinden bij RiverClan, ShadowClan, WindClan en de Moonpool.");
+        } else if (quest && quest.stage <= 1) {
+          toast(`Mosvel: ${profile.story.rareHerbs} / 3 zeldzame kruiden gevonden.`, "bad");
+        } else if (quest && quest.stage >= 2) {
+          finishQuest("healer");
+          addRelationship("Mosvel", 2);
+          addReputation("StormClan", 8);
+          toast("Mosvel verwerkt de kruiden tot een genezend middel. De zieke katten herstellen.", "gold");
+        } else {
+          toast("Mosvel bestudeert zijn kruiden. Hij knikt dankbaar.");
+        }
+        return;
+      }
+
+      if (npc.name === "Schim") {
+        if (!getQuest("exiled") && !completedQuests.has("exiled")) startQuest("exiled");
+        const quest = getQuest("exiled");
+        if (quest && quest.stage === 0) {
+          firstNpcHelp(npc);
+          advanceQuest("exiled", "Schim wil dat je Twolegplace en Monster Road verkent. Kom daarna terug.");
+          updateExileProgress();
+        } else if (quest && quest.stage <= 1) {
+          toast(`Schim: bezoek Twolegplace en Monster Road en kom met een verslag terug.`, "bad");
+        } else if (quest && quest.stage >= 2) {
+          finishQuest("exiled");
+          addRelationship("Schim", 2);
+          addReputation("ThunderClan", 4);
+          toast("Schim hoort je verslag aan en verdwijnt met een nieuwe naam in de schaduwen.", "gold");
+        } else {
+          toast("Schim knikt vanachter zijn schuilplaats.");
+        }
+        return;
+      }
+
+      firstNpcHelp(npc);
+      updateHud();
+    }
+
+    function declineNearestNpc() {
+      if (!gameStarted || uiOpen()) return;
+      const npc = nearestFriendlyNpc(4.2);
+      if (!npc || npc.helped) return;
+      if (performance.now() / 1000 < npc.refusedAt) return;
+      npc.refusedAt = performance.now() / 1000 + 6;
+      addSocial(-6, npc.name + " geweigerd");
+      addRelationship(npc.name, -1);
+      toast(`${npc.name} kijkt teleurgesteld. Je weigert te helpen.`, "bad");
+    }
+
+    function collectClue(marker) {
+      if (!marker.active) return;
+      if (!getQuest("patrol")) {
+        toast("Dit spoor is oud. Volg eerst de hoofdquest 'De Verdwenen Patrouille'.", "bad");
+        return;
+      }
+      setMarkerActive(marker.id, false);
+      profile.story.clues++;
+      addSkill("hunting", 1);
+      addPromotion(4, "spoor onderzocht");
+      toast(`Spoor gevonden (${profile.story.clues} / 3): ${marker.label}`, "good");
+      if (profile.story.clues >= 3) {
+        advanceQuest("patrol", "Alle sporen wijzen naar Fourtrees. Tigerclaw wacht daar.");
+        rival.visible = true;
+        setMarkerActive("patrolMeeting", true);
+        document.getElementById("map-rival-key").hidden = false;
+      }
+    }
+
+    function handleMoonpool() {
+      const prophecy = getQuest("prophecy");
+      if (prophecy) {
+        advanceQuest("prophecy", "De droom is helder genoeg om te interpreteren.");
+        showChoice("De Sterrenprofetie", "Drie dromen dwarrelen door je geest. Wat betekent het visioen van de vallende ster?", [
+          {
+            label: "De ster waarschuwt voor verraad", sub: "Je vertrouwt je eigen clan het meest. ThunderClan +10, ShadowClan -10.",
+            action: () => {
+              profile.story.prophecy = "verraad"; addReputation("ThunderClan", 10); addReputation("ShadowClan", -10); addSkill("leadership", 1);
+              completeProphecy();
+            }
+          },
+          {
+            label: "De ster wijst naar een oude vijand", sub: "Je kiest voor waakzaamheid. RiverClan +5, WindClan +5.",
+            action: () => {
+              profile.story.prophecy = "vijand"; addReputation("RiverClan", 5); addReputation("WindClan", 5); addSkill("combat", 1);
+              completeProphecy();
+            }
+          },
+          {
+            label: "De ster is een teken van hoop", sub: "Je kiest voor genezing en vrede. Sociaal +15, alle clans +5.",
+            action: () => {
+              profile.story.prophecy = "hoop"; addSocial(15);
+              for (const clan of ["ThunderClan", "RiverClan", "WindClan", "ShadowClan", "StormClan"]) addReputation(clan, 5);
+              addSkill("healing", 2);
+              completeProphecy();
+            }
+          }
+        ]);
+        return;
+      }
+      if (profile.flags.starClanUnlocked) {
+        const options = [
+          {
+            label: "Reis naar de Sterrenvelden", sub: "Bezoek de StarClan-tempel en de Eerste Leider.",
+            action: () => {
+              const target = regionById.starclan;
+              regionById.starclan.discovered = true;
+              player.position.set(target.x + 4, groundHeight(target.x + 4, target.z + 4), target.z + 4);
+              playerSpeed = 0;
+              toast("Je droomt jezelf naar de Sterrenvelden.", "gold");
+            }
+          }
+        ];
+        if (!profile.story.starTrialDone) {
+          options.push(
+            { label: "Tijdrit door de sterren", sub: "Bereik 3 sterren in 60 seconden.", action: () => startStarTrial("time") },
+            { label: "Jacht in de Sterrenvelden", sub: "Vang 5 prooien in 90 seconden.", action: () => startStarTrial("hunt") },
+            { label: "Gevechtsproef", sub: "Versla 2 schaduwen in 90 seconden.", action: () => startStarTrial("combat") }
+          );
+        }
+        showChoice("De Moonpool", "Het water weerspiegelt de Sterrenvelden. Wat doe je?", options);
+        return;
+      }
+      toast("De Moonpool is stil. Voltooi eerst de Sterrenprofetie.", "bad");
+    }
+
+    function completeProphecy() {
+      finishQuest("prophecy");
+      profile.flags.starClanUnlocked = true;
+      regionById.starclan.discovered = true;
+      addSkill("healing", 1);
+    }
+
+    function handleRune(index) {
+      if (!getQuest("tunnels") || getQuest("tunnels").stage < 1) {
+        toast("De runen zijn nog niet actief. Voltooi eerst de patrouille-quest.", "bad");
+        return;
+      }
+      const correctOrder = [1, 2, 3];
+      const step = profile.story.runesLit.length;
+      if (correctOrder[step] !== index) {
+        profile.story.runesLit = [];
+        for (const runeIndex of [1, 2, 3]) setMarkerActive("rune" + runeIndex, true);
+        toast("De runen doven. Je moet ze in de juiste volgorde ontsteken: 1 → 2 → 3.", "bad");
+        return;
+      }
+      if (profile.story.runesLit.includes(index)) {
+        toast("Deze rune brandt al.", "bad");
+        return;
+      }
+      profile.story.runesLit.push(index);
+      setMarkerActive("rune" + index, false);
+      addSkill("hunting", 1);
+      toast(`Rune ${index} ontsteekt (${profile.story.runesLit.length} / 3).`, "good");
+      if (profile.story.runesLit.length === 3) {
+        finishQuest("tunnels");
+        profile.flags.tunnelsOpen = true;
+        toast("De verborgen wereld opent zich. Oude clanrelieken liggen te wachten.", "gold");
+      }
+    }
+
+    function enterTunnels() {
+      if (!completedQuests.has("patrol")) {
+        toast("De ingang is verzegeld. Voltooi eerst 'De Verdwenen Patrouille'.", "bad");
+        return;
+      }
+      if (getQuest("tunnels") && getQuest("tunnels").stage === 0) {
+        advanceQuest("tunnels", "Je daalt af in de Oude Tunnels. Ontsteek de runen in de volgorde 1 → 2 → 3.");
+      }
+      const target = regionById.tunnels;
+      player.position.set(target.x, groundHeight(target.x, target.z), target.z);
+      playerSpeed = 0;
+      toast("Je daalt af in de Oude Tunnels.", "gold");
+    }
+
+    function leaveTunnels() {
+      const target = regionById.ruins;
+      player.position.set(target.x, groundHeight(target.x, target.z + 13), target.z + 13);
+      playerSpeed = 0;
+      toast("Je klimt terug naar de Oude Ruïnes.", "good");
+    }
+
+    function openHiddenDen(den) {
+      if (den.opened) { toast("Dit hol is al leeg.", "bad"); return; }
+      den.opened = true;
+      setMarkerActive(den.marker.id, false);
+      profile.cosmetics.push(den.cosmetic);
+      addPromotion(8, "verborgen hol gevonden");
+      addSocial(4);
+      toast(`Verborgen hol geopend: ${den.cosmetic}`, "gold");
+      if (profile.cosmetics.length >= hiddenDens.length) unlockAchievement("allDens");
+      updateHud();
+    }
+
+    function openActivities() {
+      if (uiOpen()) return;
+      showChoice("Activiteitenbord", "Kies een open-wereld uitdaging. Je kunt ze later opnieuw doen.", [
+        { label: "Jachtcompetitie", sub: "Vang 6 prooien in 2 minuten.", action: () => startMinigame("hunt") },
+        { label: "Grensconflict", sub: "Bereik 3 geheime punten in 75 seconden.", action: () => startMinigame("border") },
+        { label: "Kittens Redden", sub: "Vind 3 kittens tijdens de storm.", action: () => startMinigame("kittens") },
+        { label: "Nachtpatrouille", sub: "Verzamel 3 berichten en ontwijk roofdieren.", action: () => startMinigame("patrol") },
+        { label: "Monster Road-oversteek", sub: "Steek de weg over en overleef 20 seconden.", action: () => startMinigame("road") }
+      ]);
+    }
+
+    function startMinigame(type) {
+      if (activeMinigame) { toast("Er is al een activiteit bezig.", "bad"); return; }
+      const questId = type === "hunt" ? "huntGame"
+        : type === "border" ? "borderGame"
+          : type === "kittens" ? "kittensGame"
+            : type === "road" ? "roadGame" : "nightPatrol";
+      activeMinigame = {
+        type, id: questId, progress: 0,
+        target: type === "hunt" ? 6 : type === "road" ? 20 : 3,
+        timeLeft: type === "hunt" ? 120 : type === "border" ? 75 : type === "road" ? 45 : 90,
+        markers: [], kittens: [], spawns: []
+      };
+      startQuest(questId);
+      miniHud.classList.add("visible");
+      if (type === "hunt") {
+        for (let i = 0; i < 9; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const radius = 5 + Math.random() * 14;
+          spawnPreyAt(regionById.fourtrees.x + Math.cos(angle) * radius, regionById.fourtrees.z + Math.sin(angle) * radius, true);
+        }
+      } else if (type === "border") {
+        const spots = [[-34, 10], [38, 8], [18, -24]];
+        spots.forEach(([sx, sz], index) => {
+          activeMinigame.markers.push(createMarker("border" + index, sx, sz, "#e8cf84", "Geheime grenspost " + (index + 1), "minigame"));
+        });
+      } else if (type === "kittens") {
+        const spots = [[38, 48], [-30, -46], [66, 6]];
+        for (const [kx, kz] of spots) {
+          const kitten = makeCat(0xbca98a, 0xeadfc8, 0x9bbf72);
+          kitten.scale.setScalar(0.55);
+          kitten.position.set(kx, groundHeight(kx, kz), kz);
+          scene.add(kitten);
+          campNpcs.push({ mesh: kitten, phase: Math.random() * Math.PI * 2 });
+          activeMinigame.kittens.push({ mesh: kitten, x: kx, z: kz, saved: false });
+        }
+        profile.flags.storm = true;
+      } else if (type === "patrol") {
+        const spots = [[54, 20], [44, 34], [70, 12]];
+        spots.forEach(([sx, sz], index) => {
+          activeMinigame.markers.push(createMarker("intel" + index, sx, sz, "#9fd6e8", "Bericht " + (index + 1), "minigame"));
+        });
+        profile.flags.storm = true;
+      } else if (type === "road") {
+        const road = regionById.road;
+        player.position.set(road.x - 30, groundHeight(road.x - 30, road.z), road.z);
+        playerSpeed = 0;
+      }
+      updateMinigameHud();
+      toast("Activiteit gestart: " + questDefs[questId].title, "gold");
+    }
+
+    function spawnPreyAt(x, z, minigame = false) {
+      const group = new THREE.Group();
+      const fur = new THREE.MeshStandardMaterial({ color: 0xb9a78c, roughness: 1 });
+      const body = new THREE.Mesh(new THREE.SphereGeometry(0.34, 9, 7), fur);
+      body.position.y = 0.34; body.scale.set(1.2, 0.85, 0.85); group.add(body);
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.2, 8, 7), fur);
+      head.position.set(0, 0.55, 0.3); group.add(head);
+      for (const side of [-1, 1]) {
+        const ear = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.38, 5), new THREE.MeshStandardMaterial({ color: 0x8e7c66, roughness: 1 }));
+        ear.position.set(side * 0.1, 0.82, 0.28); ear.rotation.z = side * -0.16; group.add(ear);
+      }
+      group.position.set(x, groundHeight(x, z), z);
+      scene.add(group);
+      const animal = { mesh: group, homeX: x, homeZ: z, phase: Math.random() * Math.PI * 2, caught: false, respawnAt: 0, minigame };
+      preyAnimals.push(animal);
+      if (activeMinigame) activeMinigame.spawns.push(animal);
+      return animal;
+    }
+
+    function updateMinigameHud() {
+      if (!activeMinigame) { miniHud.classList.remove("visible"); return; }
+      miniHud.classList.add("visible");
+      miniTitle.textContent = questDefs[activeMinigame.id].title;
+      const progressText = activeMinigame.type === "road"
+        ? `${Math.floor(activeMinigame.progress)} / ${activeMinigame.target} seconden overleefd`
+        : `${activeMinigame.progress} / ${activeMinigame.target}`;
+      miniDetail.textContent = `${progressText} · ${Math.ceil(activeMinigame.timeLeft)} seconden`;
+    }
+
+    function updateMinigame(delta) {
+      if (!activeMinigame) return;
+      const game = activeMinigame;
+      game.timeLeft -= delta;
+      const collectMarker = (marker) => {
+        if (!marker.active) return;
+        if (Math.hypot(player.position.x - marker.x, player.position.z - marker.z) > 3.0) return;
+        marker.active = false;
+        marker.mesh.visible = false;
+        game.progress++;
+        addPromotion(2, "uitdaging voltooid");
+        toast("Doel bereikt (" + game.progress + " / " + game.target + ").", "good");
+      };
+      if (game.type === "border" || game.type === "patrol" || (game.type === "star" && game.markers.length)) {
+        for (const marker of game.markers) collectMarker(marker);
+      }
+      if (game.type === "kittens") {
+        for (const kitten of game.kittens) {
+          if (kitten.saved) continue;
+          if (Math.hypot(player.position.x - kitten.x, player.position.z - kitten.z) > 2.6) continue;
+          kitten.saved = true;
+          kitten.mesh.visible = false;
+          game.progress++;
+          addSocial(3, "kitten gered");
+          addPromotion(2, "kitten gered");
+          toast("Kitten gered (" + game.progress + " / " + game.target + ").", "good");
+        }
+      }
+      if (game.type === "road") {
+        const road = regionById.road;
+        if (Math.abs(player.position.z - road.z) < 13) game.progress += delta;
+      }
+      if (game.progress >= game.target) { finishMinigame(true); return; }
+      if (game.timeLeft <= 0) { finishMinigame(false); return; }
+      updateMinigameHud();
+    }
+
+    function finishMinigame(won) {
+      if (!activeMinigame) return;
+      const game = activeMinigame;
+      activeMinigame = null;
+      miniHud.classList.remove("visible");
+      for (const marker of game.markers) { marker.active = false; marker.mesh.visible = false; }
+      for (const spawn of game.spawns) {
+        spawn.mesh.visible = false;
+        if ("caught" in spawn) spawn.caught = true;
+        if ("defeated" in spawn) spawn.defeated = true;
+      }
+      for (const kitten of game.kittens) { kitten.mesh.visible = false; }
+      profile.flags.storm = false;
+      if (won) {
+        if (game.id === "starTrial") profile.story.starTrialDone = true;
+        finishQuest(game.id);
+        toast("Activiteit voltooid!", "gold");
+      } else {
+        toast("De activiteit is mislukt. Probeer het opnieuw via het bord.", "bad");
+      }
+      updateHud();
+    }
+
+    function startStarTrial(type) {
+      if (activeMinigame) { toast("Er is al een activiteit bezig.", "bad"); return; }
+      startQuest("starTrial");
+      regionById.starclan.discovered = true;
+      player.position.set(regionById.starclan.x + 4, groundHeight(regionById.starclan.x + 4, regionById.starclan.z + 4), regionById.starclan.z + 4);
+      playerSpeed = 0;
+      activeMinigame = {
+        type: "star", id: "starTrial", progress: 0, target: type === "combat" ? 2 : type === "hunt" ? 5 : 3,
+        timeLeft: type === "time" ? 60 : 90, markers: [], kittens: [], spawns: []
+      };
+      if (type === "time") {
+        const spots = [[regionById.starclan.x - 8, regionById.starclan.z + 6], [regionById.starclan.x + 2, regionById.starclan.z - 9], [regionById.starclan.x + 10, regionById.starclan.z + 7]];
+        spots.forEach(([sx, sz], index) => activeMinigame.markers.push(createMarker("star" + index, sx, sz, "#cfe8ff", "Ster " + (index + 1), "minigame")));
+      } else if (type === "hunt") {
+        for (let i = 0; i < 6; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          spawnPreyAt(regionById.starclan.x + Math.cos(angle) * (5 + Math.random() * 10), regionById.starclan.z + Math.sin(angle) * (5 + Math.random() * 10), true);
+        }
+      } else {
+        for (let i = 0; i < 2; i++) {
+          const shadow = makeStarShadow(regionById.starclan.x - 6 + i * 12, regionById.starclan.z + (i ? 7 : -5));
+          const enemy = {
+            kind: "star", name: "Sterrenschaduw", mesh: shadow.mesh,
+            homeX: shadow.x, homeZ: shadow.z, scale: 1,
+            hp: 60, maxHp: 60, damage: 8, aggroRadius: 12,
+            attackCooldown: 0, defeated: false, dormant: false, boss: false,
+            questId: null, reward: null, starTrial: true
+          };
+          enemies.push(enemy);
+          activeMinigame.spawns.push(enemy);
+        }
+      }
+      miniHud.classList.add("visible");
+      updateMinigameHud();
+      toast("StarClan-beproeving gestart. Veel succes.", "gold");
+    }
+
+    function makeStarShadow(x, z) {
+      const group = new THREE.Group();
+      const body = new THREE.Mesh(new THREE.SphereGeometry(0.6, 9, 7), new THREE.MeshStandardMaterial({ color: 0x38455a, emissive: 0x1e2a44, emissiveIntensity: 0.4, roughness: 1 }));
+      body.position.y = 0.8; body.scale.set(1.2, 0.9, 0.9); group.add(body);
+      const eyeMat = new THREE.MeshStandardMaterial({ color: 0xbfe9ff, emissive: 0x7ec8ff, emissiveIntensity: 1 });
+      for (const side of [-1, 1]) {
+        const eye = new THREE.Mesh(new THREE.SphereGeometry(0.07, 5, 4), eyeMat);
+        eye.position.set(side * 0.2, 1.25, 0.5); group.add(eye);
+      }
+      group.position.set(x, groundHeight(x, z), z);
+      scene.add(group);
+      return { mesh: group, x, z, defeated: false, star: true };
+    }
+
+    function handleStarClanTemple() {
+      const quest = getQuest("firstLeader");
+      if (!quest) {
+        toast("De tempel is stil. Voltooi eerst de Sterrenprofetie.", "bad");
+        return;
+      }
+      if (quest.stage === 0) {
+        if (profile.story.leaderRelics >= 4) {
+          advanceQuest("firstLeader", "De vier relieken resoneren. De Eerste Leider daagt je uit.");
+        } else {
+          toast(`De tempel heeft vier relieken nodig (${profile.story.leaderRelics} / 4).`, "bad");
+          return;
+        }
+      }
+      const boss = enemies.find((enemy) => enemy.questId === "firstLeader");
+      if (!boss || boss.defeated) {
+        toast("De geest van de Eerste Leider is eindelijk tot rust gekomen.", "good");
+        return;
+      }
+      if (boss.dormant) {
+        showChoice("De Eerste Leider", "De geest van de Eerste Leider zweeft boven het altaar. Hij wil je kracht testen voordat hij je de kroon van alle clans toevertrouwt.", [
+          {
+            label: "Daag de Eerste Leider uit", sub: "Een zware baas. Je beloning is de kroon van alle clans.",
+            action: () => {
+              boss.dormant = false;
+              boss.mesh.visible = true;
+              startCombatWithEnemy(boss);
+            }
+          },
+          {
+            label: "Nog niet nu", sub: "Kom terug wanneer je er klaar voor bent.",
+            action: () => toast("Je buigt en trekt je terug. De tempel blijft wachten.", "good")
+          }
+        ]);
+        return;
+      }
+      startCombatWithEnemy(boss);
+    }
+
+    function handleDarkPortal() {
+      if (!getQuest("darkStar")) {
+        toast("Het portaal is verzegeld. Voltooi eerst de Sterrenprofetie.", "bad");
+        return;
+      }
+      if (getQuest("darkStar").stage === 0) {
+        showChoice("De Donkere Ster", "Nachtmaan, een kat uit het Dark Forest, vraagt je om hulp. Zijn oude vijanden hebben de Sterrenvelden verzwakt. Wat doe je?", [
+          {
+            label: "Stop Nachtmaan", sub: "Vecht tegen de Donkere Ster. Je houdt het woud veilig.",
+            action: () => {
+              addReputation("ShadowClan", 6);
+              advanceQuest("darkStar", "Nachtmaan daagt je uit. Versla hem.");
+              const boss = enemies.find((enemy) => enemy.questId === "darkStar");
+              if (boss) { boss.dormant = false; boss.mesh.visible = true; startCombatWithEnemy(boss); }
+            }
+          },
+          {
+            label: "Help Nachtmaan", sub: "Je kiest de duistere weg. Reputatie bij de andere clans daalt.",
+            action: () => {
+              profile.story.darkStarChoice = "help";
+              for (const clan of ["ThunderClan", "RiverClan", "WindClan"]) addReputation(clan, -15);
+              addReputation("ShadowClan", 10);
+              addPromotion(40, "duistere bondgenoot");
+              finishQuest("darkStar");
+              toast("Nachtmaan accepteert je als bondgenoot. Het Dark Forest-einde ligt binnen bereik.", "gold");
+            }
+          }
+        ]);
+      } else {
+        toast("Het portaal sist, maar Nachtmaan wacht nog.", "bad");
+      }
+    }
+
+    function interact() {
+      if (!gameStarted || uiOpen()) return;
+      const distanceToSpring = Math.hypot(player.position.x - spring.position.x, player.position.z - spring.position.z);
+      if (collected >= herbs.length && distanceToSpring < 8 && getQuest("moonflowers")) {
+        addReputation("ThunderClan", 6);
+        finishQuest("moonflowers");
+        questStage = "done";
+        return;
+      }
+      if (Math.hypot(player.position.x - regionById.moonpool.x, player.position.z - regionById.moonpool.z) < 7) {
+        handleMoonpool(); return;
+      }
+      if (findMarkerNear(["tunnelEntrance"], 5)) { enterTunnels(); return; }
+      if (findMarkerNear(["tunnelExit"], 4)) { leaveTunnels(); return; }
+      for (const index of [1, 2, 3]) {
+        if (findMarkerNear(["rune" + index], 3.2)) { handleRune(index); return; }
+      }
+      for (const den of hiddenDens) {
+        if (Math.hypot(player.position.x - den.x, player.position.z - den.z) < 3.4) { openHiddenDen(den); return; }
+      }
+      if (findMarkerNear(["roadGame"], 4.5)) { startMinigame("road"); return; }
+      if (findMarkerNear(["activities"], 4.5)) { openActivities(); return; }
+      if (Math.hypot(player.position.x - regionById.darkforest.x, player.position.z - regionById.darkforest.z) < 6) {
+        handleDarkPortal(); return;
+      }
+      if (findMarkerNear(["patrolA", "patrolB", "patrolC"], 3.6)) {
+        const marker = findMarkerNear(["patrolA", "patrolB", "patrolC"], 3.6);
+        collectClue(marker); return;
+      }
+      if (regionById.starclan.discovered && Math.hypot(player.position.x - regionById.starclan.x, player.position.z - regionById.starclan.z) < 6) {
+        handleStarClanTemple(); return;
+      }
+      toast("Hier is niets om te doen. Kijk rond voor questmarkers.", "bad");
+    }
+
+    addEventListener("keydown", (event) => {
+      const key = event.key.toLowerCase();
+      if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(key)) event.preventDefault();
+      if (key === "q") {
+        if (choiceOpen) return;
+        if (journalOverlay.classList.contains("visible")) closeJournal();
+        else { closeTravel(); openJournal(); }
+        return;
+      }
+      if (key === "t") {
+        if (choiceOpen) return;
+        if (travelOverlay.classList.contains("visible")) closeTravel();
+        else { closeJournal(); openTravel(); }
+        return;
+      }
+      if (key === "escape") {
+        if (choiceOpen) return;
+        hideOverlay("journal"); hideOverlay("travel");
+        return;
+      }
+      if (uiOpen()) return;
+      keys.add(key);
+      if (key === " " && !gameEnded) interact();
+      if (key === "f" && !gameEnded) attackNearest();
+      if (key === "e" && !gameEnded) helpNearestNpc();
+      if (key === "g" && !gameEnded) declineNearestNpc();
+      if (key === "r" && combat) fleeCombat();
+    });
+    addEventListener("keyup", (event) => keys.delete(event.key.toLowerCase()));
+    addEventListener("blur", () => keys.clear());
     document.getElementById("restart").addEventListener("click", () => location.reload());
 
     const clock = new THREE.Clock();
@@ -2052,6 +4664,306 @@
       return { x: resultX, z: resultZ };
     }
 
+    function checkCollectionAchievements() {
+      if (profile.feathers >= featherPickups.length) unlockAchievement("allFeathers");
+      if (profile.story.leaderRelics >= 5) unlockAchievement("allRelics");
+      if (profile.cosmetics.length >= hiddenDens.length) unlockAchievement("allDens");
+    }
+
+    function checkFirstLeaderQuest() {
+      const quest = getQuest("firstLeader");
+      if (!quest) return;
+      if (quest.stage === 0 && profile.story.leaderRelics >= 4) {
+        advanceQuest("firstLeader", "De vier relieken resoneren. De StarClan-tempel wacht op je.");
+      }
+    }
+
+    function updatePickupCollection() {
+      for (const feather of featherPickups) {
+        if (feather.collected) continue;
+        if (Math.hypot(player.position.x - feather.x, player.position.z - feather.z) > 2.5) continue;
+        feather.collected = true;
+        feather.mesh.visible = false;
+        profile.feathers++;
+        addPromotion(5, "verenherinnering gevonden");
+        addSkill("hunting", 1);
+        addSocial(3);
+        toast(`Verloren herinnering gevonden: ${feather.label}`, "gold");
+        checkCollectionAchievements();
+      }
+      for (const relic of relicPickups) {
+        if (relic.collected) continue;
+        if (Math.hypot(player.position.x - relic.x, player.position.z - relic.z) > 2.7) continue;
+        relic.collected = true;
+        relic.mesh.visible = false;
+        profile.relics++;
+        profile.story.leaderRelics++;
+        addPromotion(6, "reliek gevonden");
+        addSkill("healing", 1);
+        toast(`Reliek van de Eerste Leider gevonden (${profile.story.leaderRelics} / 5): ${relic.label}`, "gold");
+        checkFirstLeaderQuest();
+        checkCollectionAchievements();
+      }
+      for (const herb of rareHerbs) {
+        if (herb.collected) continue;
+        if (Math.hypot(player.position.x - herb.x, player.position.z - herb.z) > 2.4) continue;
+        herb.collected = true;
+        herb.mesh.visible = false;
+        profile.story.rareHerbs++;
+        addPromotion(4, "zeldzaam kruid gevonden");
+        addSkill("healing", 2);
+        toast(`Zeldzaam kruid gevonden: ${herb.label} (${profile.story.rareHerbs} / 3)`, "good");
+        const healerQuest = getQuest("healer");
+        if (healerQuest && healerQuest.stage === 1 && profile.story.rareHerbs >= 3) {
+          advanceQuest("healer", "Je hebt drie zeldzame kruiden. Breng ze terug naar Mosvel.");
+        }
+      }
+    }
+
+    function updatePrey(delta, elapsed) {
+      for (const animal of preyAnimals) {
+        if (animal.caught) {
+          if (!animal.minigame && elapsed >= animal.respawnAt) {
+            animal.caught = false;
+            animal.mesh.visible = true;
+            animal.mesh.position.set(animal.homeX, groundHeight(animal.homeX, animal.homeZ), animal.homeZ);
+          }
+          continue;
+        }
+        const wander = elapsed * 0.35 + animal.phase;
+        const x = animal.homeX + Math.sin(wander) * 1.7;
+        const z = animal.homeZ + Math.cos(wander * 1.3) * 1.3;
+        const y = groundHeight(x, z);
+        animal.mesh.position.set(x, y + Math.abs(Math.sin(wander * 5)) * 0.14, z);
+        animal.mesh.rotation.y = Math.atan2(Math.cos(wander), -Math.sin(wander * 1.3));
+      }
+    }
+
+    function updateEnemyWorld(delta, elapsed) {
+      for (const enemy of enemies) {
+        if (enemy.defeated || enemy.dormant) continue;
+        enemy.mesh.position.y = groundHeight(enemy.mesh.position.x, enemy.mesh.position.z);
+        const distance = Math.hypot(player.position.x - enemy.mesh.position.x, player.position.z - enemy.mesh.position.z);
+        if (distance < 18 && !(combat && combat.enemy === enemy)) {
+          enemy.mesh.rotation.y = Math.atan2(player.position.x - enemy.mesh.position.x, player.position.z - enemy.mesh.position.z);
+        }
+        if (!combat && distance > 24 && Math.hypot(enemy.mesh.position.x - enemy.homeX, enemy.mesh.position.z - enemy.homeZ) > 1.5) {
+          const dx = enemy.homeX - enemy.mesh.position.x;
+          const dz = enemy.homeZ - enemy.mesh.position.z;
+          const length = Math.hypot(dx, dz);
+          enemy.mesh.position.x += dx / length * delta * 1.4;
+          enemy.mesh.position.z += dz / length * delta * 1.4;
+        }
+      }
+      if (rival.visible) {
+        rival.position.y = groundHeight(rival.position.x, rival.position.z);
+      }
+    }
+
+    function updateCombat(delta, elapsed) {
+      if (!combat) {
+        if (playerHealth < playerMaxHealth && elapsed - lastDamageAt > 7) {
+          playerHealth = Math.min(playerMaxHealth, playerHealth + delta * 2.4);
+          if (elapsed - lastHudUpdate > 0.2) {
+            updateHealthBars();
+            lastHudUpdate = elapsed;
+          }
+        }
+        return;
+      }
+      const target = combat.rival ? rival : combat.enemy.mesh;
+      const dx = player.position.x - target.position.x;
+      const dz = player.position.z - target.position.z;
+      const distance = Math.hypot(dx, dz);
+      const targetRotation = Math.atan2(dx, dz);
+      const rotationDifference = THREE.MathUtils.euclideanModulo(targetRotation - target.rotation.y + Math.PI, Math.PI * 2) - Math.PI;
+      target.rotation.y += rotationDifference * (1 - Math.exp(-7 * delta));
+      if (distance > 2.9 && distance < 20) {
+        const speed = combat.rival ? 2.4 : 2.8;
+        target.position.x += dx / distance * speed * delta;
+        target.position.z += dz / distance * speed * delta;
+        target.position.y = groundHeight(target.position.x, target.position.z);
+      } else if (distance <= 3.4 && elapsed >= nextRivalAttack) {
+        const rawDamage = combat.rival ? 12 : (combat.enemy.damage || 10);
+        const damage = Math.max(1, Math.round(rawDamage * (1 - Math.min(skillLevel("healing") * 0.04, 0.25))));
+        playerHealth = Math.max(0, playerHealth - damage);
+        player.userData.hitStartedAt = elapsed;
+        nextRivalAttack = elapsed + (combat.rival ? 1.15 : 1.25);
+        lastDamageAt = elapsed;
+        updateHealthBars();
+        if (playerHealth <= 0) playerDefeated();
+        return;
+      }
+      prompt.textContent = `${combat.name} · F: aanvallen · R: vluchten`;
+      prompt.style.opacity = "1";
+    }
+
+    function updateContextPrompt() {
+      if (!gameStarted || gameEnded || uiOpen()) return;
+      if (combat) return;
+      const setPrompt = (text) => {
+        prompt.textContent = text;
+        prompt.style.opacity = "1";
+      };
+      const npc = nearestFriendlyNpc(4.8);
+      if (npc) {
+        setPrompt(`${npc.name} (${npc.role}) · E: helpen · G: weigeren`);
+        return;
+      }
+      const nearEnemy = enemies.find((enemy) =>
+        !enemy.defeated && !enemy.dormant &&
+        Math.hypot(player.position.x - enemy.mesh.position.x, player.position.z - enemy.mesh.position.z) < 6
+      );
+      if (nearEnemy) {
+        setPrompt(`${nearEnemy.name}${nearEnemy.boss ? " (baas)" : ""} · F: vechten`);
+        return;
+      }
+      if (rival.visible && Math.hypot(player.position.x - rival.position.x, player.position.z - rival.position.z) < 6) {
+        setPrompt("Tigerclaw · F: uitdagen");
+        return;
+      }
+      for (const den of hiddenDens) {
+        if (!den.opened && Math.hypot(player.position.x - den.x, player.position.z - den.z) < 3.8) {
+          setPrompt(`${den.label} · Spatie: openen`);
+          return;
+        }
+      }
+      if (Math.hypot(player.position.x - regionById.moonpool.x, player.position.z - regionById.moonpool.z) < 7) {
+        setPrompt("Moonpool · Spatie: dromen");
+        return;
+      }
+      if (regionById.starclan.discovered && Math.hypot(player.position.x - regionById.starclan.x, player.position.z - regionById.starclan.z) < 7) {
+        setPrompt("StarClan-tempel · Spatie: naderen");
+        return;
+      }
+      if (Math.hypot(player.position.x - regionById.darkforest.x, player.position.z - regionById.darkforest.z) < 6) {
+        setPrompt("Dark Forest-portaal · Spatie: betreden");
+        return;
+      }
+      if (findMarkerNear(["tunnelEntrance"], 5)) { setPrompt("Oude Tunnels · Spatie: afdalen"); return; }
+      if (findMarkerNear(["tunnelExit"], 4)) { setPrompt("Terug naar de Ruïnes · Spatie: klimmen"); return; }
+      for (const index of [1, 2, 3]) {
+        if (findMarkerNear(["rune" + index], 3.4)) { setPrompt(`Rune ${index} · Spatie: aanraken`); return; }
+      }
+      if (findMarkerNear(["activities"], 4.5)) { setPrompt("Activiteitenbord · Spatie: openen"); return; }
+      if (findMarkerNear(["roadGame"], 4.5)) { setPrompt("Monster Road-oversteek · Spatie: starten"); return; }
+      if (findMarkerNear(["patrolA", "patrolB", "patrolC"], 3.8)) { setPrompt("Spoor · Spatie: onderzoeken"); return; }
+      if (collected >= herbs.length && Math.hypot(player.position.x - spring.position.x, player.position.z - spring.position.z) < 8) {
+        setPrompt("Vergeten Bron · Spatie: maanbloemen brengen");
+        return;
+      }
+      const nearHerb = herbs.find((herb) => !herb.collected
+        && Math.hypot(player.position.x - herb.mesh.position.x, player.position.z - herb.mesh.position.z) < 5);
+      if (nearHerb) { setPrompt("Maanbloem · loop eroverheen om te verzamelen"); return; }
+      const nearRare = rareHerbs.find((herb) => !herb.collected
+        && Math.hypot(player.position.x - herb.x, player.position.z - herb.z) < 5);
+      if (nearRare) { setPrompt("Zeldzaam kruid · loop eroverheen"); return; }
+      prompt.style.opacity = "0";
+    }
+
+    function updateWorldAmbience(delta, elapsed) {
+      for (const car of movingCars) {
+        car.mesh.position.x += car.speed * delta;
+        if (car.mesh.position.x > car.maxX) car.mesh.position.x = car.minX;
+        if (!gameStarted || gameEnded) continue;
+        const distance = Math.hypot(player.position.x - car.mesh.position.x, player.position.z - car.mesh.position.z);
+        if (distance < 2.8 && elapsed - lastCarHitAt > 2) {
+          lastCarHitAt = elapsed;
+          lastDamageAt = elapsed;
+          playerHealth = Math.max(0, playerHealth - 12);
+          player.userData.hitStartedAt = elapsed;
+          updateHealthBars();
+          toast("Een monster raakt je! Blijf van de weg.", "bad");
+          if (activeMinigame && activeMinigame.type === "road") { finishMinigame(false); return; }
+          if (playerHealth <= 0) { playerDefeated(); return; }
+        }
+      }
+      for (const puff of mistPuffs) {
+        const scale = 1 + Math.sin(elapsed * 0.35 + puff.phase) * 0.08;
+        puff.mesh.scale.setScalar(scale);
+        if (puff.mesh.material) puff.mesh.material.opacity = 0.12 + Math.sin(elapsed * 0.3 + puff.phase) * 0.04;
+      }
+      for (const marker of landMarkers) {
+        if (!marker.mesh.visible) continue;
+        marker.mesh.rotation.y += delta * 0.85;
+        const gem = marker.mesh.children[0];
+        if (gem) gem.position.y = Math.sin(elapsed * 2 + marker.x) * 0.12;
+      }
+      for (const feather of featherPickups) {
+        if (feather.collected) continue;
+        feather.mesh.position.y = groundHeight(feather.x, feather.z) + 1.15 + Math.sin(elapsed * 1.7 + feather.x) * 0.13;
+        feather.mesh.rotation.y += delta * 0.9;
+      }
+      for (const relic of relicPickups) {
+        if (relic.collected) continue;
+        relic.mesh.position.y = groundHeight(relic.x, relic.z) + 0.9 + Math.sin(elapsed * 1.4 + relic.z) * 0.12;
+        relic.mesh.rotation.y += delta * 0.7;
+      }
+      for (const herb of rareHerbs) {
+        if (herb.collected) continue;
+        herb.mesh.rotation.y += delta * 0.4;
+      }
+    }
+
+    function triggerRandomEvent(elapsed) {
+      const events = [
+        () => {
+          profile.flags.storm = true;
+          profile.flags.stormUntil = elapsed + 35;
+          toast("Een plotselinge storm trekt over het woud. Zoek beschutting of help verdwaalde kittens.", "bad");
+        },
+        () => {
+          spawnPreyAt(player.position.x + (Math.random() - 0.5) * 12, player.position.z + (Math.random() - 0.5) * 12);
+          spawnPreyAt(player.position.x + (Math.random() - 0.5) * 12, player.position.z + (Math.random() - 0.5) * 12);
+          toast("De wind brengt de geur van prooi. Er zijn konijnen in de buurt.", "good");
+        },
+        () => {
+          addPromotion(6, "sterrenfluistering");
+          addSkill("healing", 1);
+          toast("Een stem uit de Sterrenvelden fluistert je naam. Je voelt je gesterkt.", "gold");
+        },
+        () => {
+          addSocial(6, "hulpgeroep beantwoord");
+          toast("Een kat in nood roept om hulp. Je laat zien dat je te vertrouwen bent.", "good");
+        },
+        () => {
+          addPromotion(4, "oude herinnering");
+          toast("Je vindt een oude kras in een boom: een herinnering aan vervlogen tijden.", "good");
+        }
+      ];
+      const event = events[Math.floor(Math.random() * events.length)];
+      event();
+      updateHud();
+    }
+
+    function updateSeasonsAndEvents(delta, elapsed) {
+      if (!gameStarted) return;
+      const localElapsed = Math.max(0, elapsed - (profile.startedAt || 0));
+      const day = Math.floor(localElapsed / 180) + 1;
+      if (day !== profile.day) {
+        profile.day = day;
+        if ((day - 1) % 3 === 0) {
+          profile.seasonIndex = (profile.seasonIndex + 1) % seasonNames.length;
+          toast(`Het seizoen verandert: ${seasonNames[profile.seasonIndex]}.`, "gold");
+        }
+        updateHud();
+      }
+      if (profile.flags.storm && profile.flags.stormUntil && elapsed > profile.flags.stormUntil) {
+        profile.flags.storm = false;
+        profile.flags.stormUntil = 0;
+        toast("De storm is gaan liggen.", "good");
+        updateHud();
+      }
+      if (elapsed >= nextRandomEventAt) {
+        nextRandomEventAt = elapsed + 80 + Math.random() * 40;
+        triggerRandomEvent(elapsed);
+      }
+      if (elapsed - lastRegionCheck > 0.45) {
+        lastRegionCheck = elapsed;
+        discoverNearbyRegions();
+      }
+    }
+
     const playerBodyRadius = 0.42;
     function resolveWorldColliders(x, z) {
       for (let pass = 0; pass < 2; pass++) {
@@ -2105,13 +5017,10 @@
         const fenceResolved = resolveCampFence(previousX, previousZ, nextX, nextZ);
         const denResolved = resolveCampDens(previousX, previousZ, fenceResolved.x, fenceResolved.z);
         const worldResolved = resolveWorldColliders(denResolved.x, denResolved.z);
-        player.position.x = THREE.MathUtils.clamp(worldResolved.x, -84, 84);
-        player.position.z = THREE.MathUtils.clamp(worldResolved.z, -84, 84);
+        player.position.x = THREE.MathUtils.clamp(worldResolved.x, -114, 114);
+        player.position.z = THREE.MathUtils.clamp(worldResolved.z, -114, 114);
         player.position.y = groundHeight(player.position.x, player.position.z);
 
-        const distanceToSpring = Math.hypot(
-          player.position.x - spring.position.x, player.position.z - spring.position.z
-        );
         const nearbyHerb = herbs.find(({ mesh, collected: isCollected }) =>
           !isCollected && Math.hypot(mesh.position.x - player.position.x, mesh.position.z - player.position.z) < 2.4
         );
@@ -2119,53 +5028,30 @@
           nearbyHerb.collected = true;
           scene.remove(nearbyHerb.mesh);
           collected++;
+          addPromotion(4, "maanbloem gevonden");
+          addSkill(profile.path === "medicine" ? "healing" : "hunting", 1);
+          addSocial(1);
           counter.textContent = `Maanbloemen: ${collected} / ${herbs.length}`;
+          toast(`Maanbloem gevonden (${collected} / ${herbs.length}).`, "good");
           if (collected === herbs.length) {
-            questStage = "spring";
             objective.textContent = "Alle bloemen gevonden! Breng ze naar de Vergeten Bron.";
+            toast("Alle maanbloemen gevonden. Breng ze naar de Vergeten Bron.", "gold");
           }
-        }
-
-        const canUseSpring = distanceToSpring < 8;
-        if (questStage === "rival") {
-          const rivalDistance = Math.hypot(player.position.x - rival.position.x, player.position.z - rival.position.z);
-          prompt.textContent = rivalDistance < 4.5 ? "Druk op F om Tigerclaw aan te vallen" : "Volg de rode markering op de kaart en druk op F om aan te vallen";
-          prompt.style.opacity = rivalDistance < 4.5 ? "1" : "0";
-        } else {
-          prompt.textContent = collected < herbs.length
-            ? `${collected} van ${herbs.length} maanbloemen — zoek de zachte gouden gloed`
-            : canUseSpring ? "Druk op spatie om de bloemen bij de Bron te brengen" : "Breng de maanbloemen naar de Vergeten Bron";
-          prompt.style.opacity = canUseSpring && collected === herbs.length ? "1" : nearbyHerb ? "1" : "0";
-        }
-        if (player.userData.modelLoadError) {
-          prompt.textContent = player.userData.modelLoadMessage;
-          prompt.style.opacity = "1";
         }
       }
 
-      if (questStage === "rival" && !gameEnded) {
-        rival.position.y = groundHeight(rival.position.x, rival.position.z);
-        const dx = player.position.x - rival.position.x;
-        const dz = player.position.z - rival.position.z;
-        const distanceToRival = Math.hypot(dx, dz);
-        const targetRotation = Math.atan2(dx, dz);
-        const rotationDifference = THREE.MathUtils.euclideanModulo(
-          targetRotation - rival.rotation.y + Math.PI,
-          Math.PI * 2
-        ) - Math.PI;
-        rival.rotation.y += rotationDifference * (1 - Math.exp(-7 * delta));
-        if (distanceToRival > 2.6 && distanceToRival < 15) {
-          const rivalSpeed = 2.1;
-          rivalMoving = true;
-          rival.position.x += (dx / distanceToRival) * rivalSpeed * delta;
-          rival.position.z += (dz / distanceToRival) * rivalSpeed * delta;
-        } else if (distanceToRival <= 2.6 && elapsed > nextRivalAttack) {
-          playerHealth = Math.max(0, playerHealth - 12);
-          player.userData.hitStartedAt = elapsed;
-          nextRivalAttack = elapsed + 1.15;
-          updateHealthBars();
-          if (playerHealth === 0) finishGame(false);
-        }
+      updatePrey(delta, elapsed);
+      updateEnemyWorld(delta, elapsed);
+      updateCombat(delta, elapsed);
+      rivalMoving = !!(combat && combat.rival);
+      updatePickupCollection();
+      updateMinigame(delta);
+      updateWorldAmbience(delta, elapsed);
+      updateSeasonsAndEvents(delta, elapsed);
+      updateContextPrompt();
+      if (player.userData.modelLoadError && !combat) {
+        prompt.textContent = player.userData.modelLoadMessage;
+        prompt.style.opacity = "1";
       }
 
       for (const herb of herbs) {
